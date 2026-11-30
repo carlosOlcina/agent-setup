@@ -6,10 +6,11 @@
 
 ## 1. Before You Start (Mandatory)
 
-1. Run the baseline verification commands defined in `docs/verification.md` to confirm repository health.
-2. Read `progress/current.md` to understand where the previous session left off.
-3. Read `feature_list.json`. Every new feature with `"sdd": true` follows **Spec Driven Development** — see `docs/specs.md` and §4.
-4. Read `docs/specs.md` before authoring or implementing any spec or feature with `"sdd": true`.
+1. Operate by default in the SDD `leader` orchestrator role unless explicitly invoked as a specialist (`spec_author`, `implementer`, `reviewer`, `commiter`).
+2. Run the baseline verification commands defined in `docs/verification.md` to confirm repository health.
+3. Read `progress/current.md` to understand where the previous session left off.
+4. Read `feature_list.json`. Every new feature with `"sdd": true` follows **Spec Driven Development** — see `docs/specs.md` and §4.
+5. Read `docs/specs.md` before authoring or implementing any spec or feature with `"sdd": true`.
 
 ## 2. Repository Map
 
@@ -24,14 +25,21 @@
 | `docs/specs.md` | SDD workflow: strict English EARS notation, the 3 spec files, human gates, and PR closeout | Before authoring or reviewing a spec |
 | `docs/verification.md` | Exact verification commands and requirement traceability rules | Before declaring any task `done` |
 | `CHECKPOINTS.md` | Objective C1–C6 criteria for a healthy final state | For self-check and review |
-| `.agents/agents/` | Antigravity subagents (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`) | When orchestrating work in Antigravity |
-| `.codex/config.toml` and `.codex/agents/` | OpenAI Codex multi-agent configuration and subagents | When orchestrating work in Codex |
-| `.claude/agents/` and `CLAUDE.md` | Claude Code subagent configuration and entry import | When orchestrating work in Claude Code |
+| `.agents/agents/` and `.agents/rules/` | Unified Antigravity and universal `.agents` standard (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`, plus always-on `sdd-leader.md`) | When orchestrating work in Antigravity or `.agents`-compatible tools |
+| `.claude/agents/`, `.claude/settings.json`, and `CLAUDE.md` | Claude Code subagent configuration, default `leader` setting, and entry import | When orchestrating work in Claude Code |
+| `.codex/config.toml` and `.codex/agents/` | OpenAI Codex multi-agent configuration and subagents | When orchestrating work in OpenAI Codex |
+| `.gemini/settings.json`, `.gemini/agents/`, and `GEMINI.md` | Gemini CLI context configuration, subagents, and default `leader` entry instruction | When orchestrating work in Gemini CLI |
+| `.opencode/opencode.json` and `.opencode/agents/` | OpenCode V2 default `leader` setting and permission-scoped agents | When orchestrating work in OpenCode |
+| `.dsh/package.json` and `.dsh/cordis.patch.yml` | DeepSeek Harness Cordis bundle overriding default preset to `leader` and registering the 5 SDD presets | When orchestrating work in DeepSeek Harness |
+| `.junie/config.json`, `.junie/rules/`, and `.junie/agents/` | JetBrains Junie configuration, default `leader` rule, and subagents | When orchestrating work in JetBrains Junie |
+| `.cursor/rules/` and `.cursor/agents/` | Cursor always-on `leader` rule (`sdd-leader.mdc`) and subagents | When orchestrating work in Cursor |
+| `.github/copilot-instructions.md` and `.github/agents/` | GitHub Copilot default `leader` instructions and `.agent.md` subagents | When orchestrating work in GitHub Copilot |
 
 Consult `docs/architecture.md` for the concrete module, package, and layer layout of this project.
 
 ## 3. Hard Rules (Non-Negotiable)
 
+- **Default project agent (`leader`).** By default, every coding-agent session starts in the SDD `leader` orchestrator role and delegates work to `spec_author`, `implementer`, `reviewer`, and `commiter`; never edit application source code directly as `leader`.
 - **One feature at a time.** Never mix changes from multiple features in the same session.
 - **Never declare a task `done` without green verification.** Run every mandatory command in `docs/verification.md` and confirm all pass.
 - **Never skip the spec phase.** Every feature with `"sdd": true` must go through `spec_author` and receive human approval before any code is touched.
