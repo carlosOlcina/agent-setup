@@ -2,13 +2,24 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  AGENT_PLATFORMS,
+  PLATFORM_ENTRY_FILES,
+  type AgentPlatform,
+} from "@repo/agent-conf";
 
 export const PACKAGE_ROOT = path.resolve(
   fileURLToPath(new URL("..", import.meta.url)),
 );
 export const REPO_ROOT = path.resolve(PACKAGE_ROOT, "../..");
 
-const TEMPLATE_EXCLUDE = new Set(["src", "tests", "dist", "node_modules"]);
+const TEMPLATE_EXCLUDE = new Set([
+  "src",
+  "tests",
+  "dist",
+  "node_modules",
+  ".turbo",
+]);
 
 export function createTempDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -62,17 +73,18 @@ export interface ProjectFixtureOptions {
   readonly stack?: "python" | "go" | "rust";
   readonly withManagedBlock?: boolean;
   readonly features?: readonly Record<string, unknown>[];
+  readonly platforms?: readonly AgentPlatform[];
 }
 
 export function createValidProjectFixture(
   options: ProjectFixtureOptions = {},
 ): string {
   const stack = options.stack ?? "python";
+  const platforms = options.platforms ?? AGENT_PLATFORMS;
   const tempRoot = createTempDir(`agent-conf-project-${stack}-`);
 
   const coreFiles = [
     "AGENTS.md",
-    "CLAUDE.md",
     "CHECKPOINTS.md",
     "docs/specs.md",
     "progress/current.md",
@@ -98,15 +110,20 @@ export function createValidProjectFixture(
     writeFixtureFile(tempRoot, rel, content);
   }
 
-  copyDirSync(
-    path.join(PACKAGE_ROOT, "agents"),
-    path.join(tempRoot, ".agents"),
-  );
-  copyDirSync(
-    path.join(PACKAGE_ROOT, "claude"),
-    path.join(tempRoot, ".claude"),
-  );
-  copyDirSync(path.join(PACKAGE_ROOT, "codex"), path.join(tempRoot, ".codex"));
+  for (const platform of platforms) {
+    copyDirSync(
+      path.join(PACKAGE_ROOT, platform),
+      path.join(tempRoot, `.${platform}`),
+    );
+    const entryFile = PLATFORM_ENTRY_FILES[platform];
+    if (entryFile !== undefined) {
+      writeFixtureFile(
+        tempRoot,
+        entryFile,
+        fs.readFileSync(path.join(PACKAGE_ROOT, entryFile), "utf8"),
+      );
+    }
+  }
 
   if (stack === "python") {
     writeFixtureFile(

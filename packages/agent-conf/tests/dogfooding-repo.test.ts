@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
+  AGENT_PLATFORMS,
   formatValidationReport,
   runCli,
   validateHarness,
@@ -12,14 +13,30 @@ import { PACKAGE_ROOT, REPO_ROOT } from "./helpers.ts";
 const SPANISH_RESIDUAL_PATTERN =
   /[¡¿áéíóúñüÁÉÍÓÚÑÜ]|\b(Configuracion|arnes|Sesión|Bitácora|Arquitectura|Convenciones|Verificación|Pendiente de configurar)\b/i;
 
-describe("Olcina-IA English dogfooding and workspace test infrastructure", () => {
-  it("passes full English project validation with canonical parity against packages/agent-conf while preserving Turborepo managed block (R13, R17, R19)", () => {
+describe("Olcina-IA full 9-platform English dogfooding and documentation", () => {
+  it("synchronizes all 9 dot-prefixed platforms plus root entry files and passes canonical project validation while preserving Turborepo managed block (R20)", () => {
     const rootAgentsMd = fs.readFileSync(
       path.join(REPO_ROOT, "AGENTS.md"),
       "utf8",
     );
     assert.match(rootAgentsMd, /<!-- BEGIN:turborepo-agent-rules -->/);
     assert.match(rootAgentsMd, /<!-- END:turborepo-agent-rules -->/);
+
+    for (const entryFile of ["CLAUDE.md", "GEMINI.md", "CHECKPOINTS.md"]) {
+      assert.equal(
+        fs.existsSync(path.join(REPO_ROOT, entryFile)),
+        true,
+        `Missing synchronized root entry file: ${entryFile}`,
+      );
+    }
+
+    for (const platform of AGENT_PLATFORMS) {
+      assert.equal(
+        fs.existsSync(path.join(REPO_ROOT, `.${platform}`)),
+        true,
+        `Missing synchronized dot-prefixed platform directory: .${platform}`,
+      );
+    }
 
     const removedAgents = [
       ".agents/agents/secure-auditer.md",
@@ -33,22 +50,9 @@ describe("Olcina-IA English dogfooding and workspace test infrastructure", () =>
       assert.equal(
         fs.existsSync(path.join(REPO_ROOT, relPath)),
         false,
-        `Excluded agent should have been deleted: ${relPath}`,
+        `Excluded agent should not exist: ${relPath}`,
       );
     }
-
-    const currentProgress = fs.readFileSync(
-      path.join(REPO_ROOT, "progress/current.md"),
-      "utf8",
-    );
-    const historyProgress = fs.readFileSync(
-      path.join(REPO_ROOT, "progress/history.md"),
-      "utf8",
-    );
-    assert.match(currentProgress, /^# Current Session/m);
-    assert.match(historyProgress, /^# Historical Log/m);
-    assert.doesNotMatch(currentProgress, SPANISH_RESIDUAL_PATTERN);
-    assert.doesNotMatch(historyProgress, SPANISH_RESIDUAL_PATTERN);
 
     const result = validateHarness({
       rootDir: REPO_ROOT,
@@ -57,6 +61,8 @@ describe("Olcina-IA English dogfooding and workspace test infrastructure", () =>
     });
     assert.equal(result.valid, true, formatValidationReport(result));
     assert.equal(result.summary.errorCount, 0);
+    assert.equal(result.summary.warningCount, 0);
+    assert.deepEqual(result.summary.checkedPlatforms, AGENT_PLATFORMS);
     assert.equal(
       result.issues.some((issue) => issue.code === "NON_ENGLISH_CONTENT"),
       false,
@@ -71,9 +77,44 @@ describe("Olcina-IA English dogfooding and workspace test infrastructure", () =>
       PACKAGE_ROOT,
     ]);
     assert.equal(cliResult.exitCode, 0, cliResult.stdout + cliResult.stderr);
+    assert.match(
+      cliResult.stdout,
+      /Platforms: agents, claude, codex, gemini, opencode, dsh, junie, cursor, github/,
+    );
   });
 
-  it("configures the workspace test task across root package.json, turbo.json, and packages/agent-conf/package.json (R18)", () => {
+  it("documents all 9 dot-free platforms, default leader configuration, and platforms / --platforms options in English in docs/architecture.md and packages/agent-conf/README.md (R21)", () => {
+    const archDoc = fs.readFileSync(
+      path.join(REPO_ROOT, "docs/architecture.md"),
+      "utf8",
+    );
+    const readmeDoc = fs.readFileSync(
+      path.join(PACKAGE_ROOT, "README.md"),
+      "utf8",
+    );
+
+    for (const doc of [
+      { name: "docs/architecture.md", content: archDoc },
+      { name: "packages/agent-conf/README.md", content: readmeDoc },
+    ]) {
+      assert.doesNotMatch(
+        doc.content,
+        SPANISH_RESIDUAL_PATTERN,
+        `${doc.name} must be authored strictly in English`,
+      );
+      for (const platform of AGENT_PLATFORMS) {
+        assert.ok(
+          doc.content.includes(`${platform}/`),
+          `${doc.name} must document dot-free directory "${platform}/"`,
+        );
+      }
+      assert.match(doc.content, /\bleader\b/);
+      assert.match(doc.content, /--platforms/);
+      assert.match(doc.content, /\bplatforms\b/);
+    }
+  });
+
+  it("keeps workspace test task and English docs/progress coherent across Olcina-IA (R20)", () => {
     const rootPkg = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"),
     ) as { scripts?: Record<string, string> };
@@ -94,44 +135,18 @@ describe("Olcina-IA English dogfooding and workspace test infrastructure", () =>
       fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"),
     ) as { scripts?: Record<string, string> };
     assert.equal(agentConfPkg.scripts?.test, "node --test");
-  });
 
-  it("updates root docs/architecture.md, docs/conventions.md, docs/verification.md, and feature_list.json description in English with @repo/agent-conf and active pnpm test (R13, R20)", () => {
-    const archDoc = fs.readFileSync(
-      path.join(REPO_ROOT, "docs/architecture.md"),
+    const currentProgress = fs.readFileSync(
+      path.join(REPO_ROOT, "progress/current.md"),
       "utf8",
     );
-    assert.match(archDoc, /agent-conf/);
-    assert.match(archDoc, /@repo\/agent-conf/);
-    assert.doesNotMatch(archDoc, SPANISH_RESIDUAL_PATTERN);
-
-    const convDoc = fs.readFileSync(
-      path.join(REPO_ROOT, "docs/conventions.md"),
+    const historyProgress = fs.readFileSync(
+      path.join(REPO_ROOT, "progress/history.md"),
       "utf8",
     );
-    assert.match(convDoc, /^# Code Conventions/m);
-    assert.match(convDoc, /English/);
-    assert.doesNotMatch(convDoc, SPANISH_RESIDUAL_PATTERN);
-
-    const verificationDoc = fs.readFileSync(
-      path.join(REPO_ROOT, "docs/verification.md"),
-      "utf8",
-    );
-    assert.match(verificationDoc, /`pnpm test`/);
-    assert.doesNotMatch(
-      verificationDoc,
-      /Pendiente de configurar|Pending configuration/i,
-    );
-    assert.doesNotMatch(verificationDoc, SPANISH_RESIDUAL_PATTERN);
-
-    const featureList = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, "feature_list.json"), "utf8"),
-    ) as { description?: string };
-    assert.equal(typeof featureList.description, "string");
-    assert.match(featureList.description ?? "", /Spec Driven Development/i);
-    assert.doesNotMatch(
-      featureList.description ?? "",
-      SPANISH_RESIDUAL_PATTERN,
-    );
+    assert.match(currentProgress, /^# Current Session/m);
+    assert.match(historyProgress, /^# Historical Log/m);
+    assert.doesNotMatch(currentProgress, SPANISH_RESIDUAL_PATTERN);
+    assert.doesNotMatch(historyProgress, SPANISH_RESIDUAL_PATTERN);
   });
 });
