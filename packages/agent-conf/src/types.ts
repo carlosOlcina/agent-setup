@@ -29,11 +29,13 @@ export interface ValidateHarnessOptions {
   readonly rootDir: string;
   readonly mode: ValidationMode;
   readonly canonicalTemplateRoot?: string;
+  readonly platforms?: readonly AgentPlatform[];
 }
 
 export interface ValidationSummary {
   readonly rootDir: string;
   readonly mode: ValidationMode;
+  readonly checkedPlatforms: readonly AgentPlatform[];
   readonly checkedFiles: number;
   readonly errorCount: number;
   readonly warningCount: number;

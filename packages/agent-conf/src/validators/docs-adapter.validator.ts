@@ -11,6 +11,7 @@ import {
   extractMarkdownTables,
   normalizeLineEndings,
 } from "../parsers/markdown.js";
+import { getActivePlatformEntryFiles } from "./platform-registry.js";
 import {
   readProjectFile,
   type ValidationContext,
@@ -322,7 +323,9 @@ export function validateDocsAdapter(ctx: ValidationContext): void {
       }
     }
   } else {
-    for (const harnessPath of BASE_HARNESS_FILES) {
+    const activeEntryFiles = getActivePlatformEntryFiles(ctx.activePlatforms);
+    const projectHarnessFiles = [...BASE_HARNESS_FILES, ...activeEntryFiles];
+    for (const harnessPath of projectHarnessFiles) {
       const file = readProjectFile(ctx, harnessPath);
       if (!file.exists) {
         continue;

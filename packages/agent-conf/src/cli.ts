@@ -3,9 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { FORBIDDEN_CLI_SUBCOMMANDS } from "./constants.js";
+import { AGENT_PLATFORMS, FORBIDDEN_CLI_SUBCOMMANDS } from "./constants.js";
 import { CliUsageError } from "./errors.js";
-import type { CliExecutionResult, ValidationMode } from "./types.js";
+import type {
+  AgentPlatform,
+  CliExecutionResult,
+  ValidationMode,
+} from "./types.js";
 import { formatValidationReport, validateHarness } from "./validator.js";
 
 interface ParsedCliArgs {
@@ -14,9 +18,10 @@ interface ParsedCliArgs {
   readonly mode: ValidationMode;
   readonly rootDir: string;
   readonly canonicalTemplateRoot?: string;
+  readonly platforms?: readonly AgentPlatform[];
 }
 
-const HELP_TEXT = `Usage: agent-conf-validate [--mode project|template] [--root <dir>] [--canonical-root <dir>] [--json] [--help]
+const HELP_TEXT = `Usage: agent-conf-validate [--mode project|template] [--root <dir>] [--canonical-root <dir>] [--platforms <csv>] [--json] [--help]
 
 Read-only Spec Driven Development (SDD) harness validator.
 This CLI never creates, updates, or modifies files on disk.
@@ -25,11 +30,13 @@ Options:
   --mode <project|template>   Validation mode (default: project)
   --root <dir>                Target directory to validate (default: current working directory)
   --canonical-root <dir>      Optional canonical template root to verify sync parity (project mode)
+  --platforms <csv>           Optional comma-separated platform filter in project mode (${AGENT_PLATFORMS.join(",")})
   --json                      Print machine-readable JSON validation output
   --help, -h                  Show this help message
 `;
 
 const FORBIDDEN_SUBCOMMAND_SET = new Set<string>(FORBIDDEN_CLI_SUBCOMMANDS);
+const VALID_PLATFORM_SET = new Set<string>(AGENT_PLATFORMS);
 
 function readFlagValue(
   argv: readonly string[],
@@ -52,12 +59,45 @@ function parseModeValue(rawValue: string): ValidationMode {
   );
 }
 
+function parsePlatformsValue(rawValue: string): readonly AgentPlatform[] {
+  if (rawValue.trim().length === 0) {
+    throw new CliUsageError(
+      'Option "--platforms" requires a non-empty comma-separated list of platforms.',
+    );
+  }
+
+  const rawSegments = rawValue.split(",");
+  const deduplicated: AgentPlatform[] = [];
+  const seen = new Set<string>();
+
+  for (const segment of rawSegments) {
+    const token = segment.trim();
+    if (token.length === 0) {
+      throw new CliUsageError(
+        `Invalid empty platform segment in "--platforms=${rawValue}".`,
+      );
+    }
+    if (!VALID_PLATFORM_SET.has(token)) {
+      throw new CliUsageError(
+        `Unknown platform "${token}" in "--platforms". Valid platforms: ${AGENT_PLATFORMS.join(", ")}.`,
+      );
+    }
+    if (!seen.has(token)) {
+      seen.add(token);
+      deduplicated.push(token as AgentPlatform);
+    }
+  }
+
+  return deduplicated;
+}
+
 function parseCliArgs(argv: readonly string[], baseCwd: string): ParsedCliArgs {
   let help = false;
   let json = false;
   let mode: ValidationMode = "project";
   let rootDir = baseCwd;
   let canonicalTemplateRoot: string | undefined;
+  let platforms: readonly AgentPlatform[] | undefined;
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -121,6 +161,18 @@ function parseCliArgs(argv: readonly string[], baseCwd: string): ParsedCliArgs {
       continue;
     }
 
+    if (arg === "--platforms") {
+      const parsed = readFlagValue(argv, index, "--platforms");
+      platforms = parsePlatformsValue(parsed.value);
+      index = parsed.nextIndex;
+      continue;
+    }
+
+    if (arg.startsWith("--platforms=")) {
+      platforms = parsePlatformsValue(arg.slice("--platforms=".length));
+      continue;
+    }
+
     if (arg.startsWith("-")) {
       throw new CliUsageError(
         `Unknown option "${arg}". Run with "--help" to view supported read-only validation flags.`,
@@ -139,12 +191,19 @@ function parseCliArgs(argv: readonly string[], baseCwd: string): ParsedCliArgs {
     );
   }
 
+  if (!help && mode === "template" && platforms !== undefined) {
+    throw new CliUsageError(
+      'Option "--platforms" is not permitted with "--mode template" (template mode always validates all nine platforms).',
+    );
+  }
+
   return {
     help,
     json,
     mode,
     rootDir,
     canonicalTemplateRoot,
+    platforms,
   };
 }
 
@@ -185,6 +244,7 @@ export function runCli(
     rootDir: parsedArgs.rootDir,
     mode: parsedArgs.mode,
     canonicalTemplateRoot: parsedArgs.canonicalTemplateRoot,
+    platforms: parsedArgs.platforms,
   });
 
   const output = parsedArgs.json
