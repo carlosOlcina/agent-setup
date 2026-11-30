@@ -2,7 +2,7 @@
 name: commiter
 description: Git and Conventional Commits specialist. Creates feat/<name> branches, organizes changes into atomic commits, pushes, and opens GitHub pull requests. Never modifies application code.
 model: inherit
-mainAgent: true
+mainAgent: false
 subagent: true
 tools:
   - view_file
