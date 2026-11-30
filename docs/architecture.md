@@ -14,7 +14,7 @@ apps/
 └── docs/                 # Documentation application (Next.js 16 + React 19, served under /docs)
 
 packages/
-├── agent-conf/           # @repo/agent-conf — pure English static SDD templates and read-only agnostic validator
+├── agent-conf/           # @repo/agent-conf — 9-platform English static SDD templates (10 tools) and read-only validator
 ├── ui/                   # @repo/ui — shared React component library
 ├── eslint-config/        # @repo/eslint-config — shared ESLint configuration
 └── typescript-config/    # @repo/typescript-config — shared base tsconfig
@@ -27,7 +27,7 @@ packages/
 
 2. **Clear separation between applications and shared packages:**
    - `apps/web/` and `apps/docs/` contain routes, pages, layouts, and app-specific Next.js logic.
-   - `packages/agent-conf/` (`@repo/agent-conf`) is the single source of truth for the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`), dot-free platform folders (`agents/`, `claude/`, `codex/`), stack-agnostic base/adapter templates, and zero-runtime-dependency read-only validation library + CLI (`agent-conf-validate`). The `Olcina-IA` repository root dogfoods and synchronizes this canonical English SDD core.
+   - `packages/agent-conf/` (`@repo/agent-conf`) is the single source of truth for the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`), nine dot-free platform folders covering ten coding-agent tools (`agents/` unifying Antigravity and the universal `.agents` standard, `claude/`, `codex/`, `gemini/`, `opencode/`, `dsh/`, `junie/`, `cursor/`, `github/`), default `leader` project agent configuration across every platform, root entry templates (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), stack-agnostic base/adapter templates, and zero-runtime-dependency read-only validation library + CLI (`agent-conf-validate`, supporting `platforms` / `--platforms <csv>` filtering and canonical parity checks). The `Olcina-IA` repository root dogfoods and synchronizes all nine dot-prefixed platform configurations plus root entry files from this canonical English SDD core.
    - `packages/ui/` hosts only reusable UI components and primitives shared across apps, decoupled from app routes or secrets.
    - `packages/eslint-config/` and `packages/typescript-config/` centralize shared tooling configurations across the monorepo.
 
