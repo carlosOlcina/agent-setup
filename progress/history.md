@@ -27,3 +27,14 @@
   - Synchronized full 9-platform dogfooding into the root of `Olcina-IA` (preserving `.agents/skills/` and the Turborepo managed block in `AGENTS.md`) and updated `docs/architecture.md` and `packages/agent-conf/README.md` strictly in English.
 - **Review & Sign-off:** `reviewer` issued `APPROVED` (`progress/review_multi-platform-agent-conf.md`), human accepted at Gate 2, and feature transitioned to `"status": "done"` in `feature_list.json`.
 - **Reports:** `progress/impl_multi-platform-agent-conf.md`, `progress/review_multi-platform-agent-conf.md`.
+
+
+## 2026-12-02 — Feature `interactive-cli` (`done`)
+
+- **Spec:** `specs/interactive-cli/{requirements.md, design.md, tasks.md}` (`R1`–`R31` in strict English EARS; tasks `T1`–`T15` all `[x]`).
+- **Delivered:**
+  - Created public ESM npm package `packages/cli` (provisionally named `olcina-ia` with binaries `olcina-ia` and `olcina`) declaring exclusively `@clack/prompts` and `picocolors` in runtime `dependencies`, while `scripts/build.mjs` bundles canonical SDD templates (`dist/templates/`) and vendored `@repo/agent-conf` validator logic (`dist/vendor/agent-conf/`) with zero remaining `@repo/agent-conf` specifiers and leaves `packages/agent-conf` strictly private, zero-dependency, and read-only.
+  - Implemented the interactive English `@clack/prompts` + `picocolors` TUI (header banner, spinners, target directory, 9-platform multi-select with `(detected)` hints, project/adapter configuration including `"Architecture summary"` and command validation, conflict prompt, and CTRL+C cancellation), stack/manifest auto-detection, 30-key `{{...}}` placeholder resolution, Markdown `<!-- BEGIN:... -->` managed-block preservation, deterministic non-interactive subcommands (`init`, `add`, `validate`) and flags (`--root`, `--platforms`, `--yes`, `--overwrite`, `--skip-existing`, `--dry-run`, `--no-validate`, `--json`, `--help`, `--version`), and a typed programmatic API (`src/index.ts`).
+  - Enforced SOLID modular decomposition across `packages/cli/src/` with isolated `interfaces/*.interface.ts` contracts, `const/*.const.ts` constants, `errors/*.error.ts` custom errors, shared `core/fs.util.ts`, and a `Map`-backed per-platform Strategy registry (`core/platforms/`) supporting safe JSON settings merges on overwrite, verified by 33 passing automated tests across 9 suites (including `modularity.test.ts`, `platform-strategies.test.ts`, and standalone `pack-standalone.test.ts`) alongside updated `docs/architecture.md` and `docs/conventions.md`.
+- **Review & Sign-off:** `reviewer` issued `APPROVED` (`progress/review_interactive-cli.md`), human accepted at Gate 2, and feature transitioned to `"status": "done"` in `feature_list.json`.
+- **Reports:** `progress/impl_interactive-cli.md`, `progress/review_interactive-cli.md`.
