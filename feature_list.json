@@ -1,0 +1,52 @@
+{
+  "project": "Olcina-IA",
+  "description": "Configuration and base template for the English multi-agent Spec Driven Development (SDD) harness.",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_tests_to_close": true,
+    "require_approved_spec_to_implement": true,
+    "valid_status": [
+      "pending",
+      "spec_ready",
+      "in_progress",
+      "done",
+      "blocked"
+    ],
+    "sdd_required_when": "feature has \"sdd\": true"
+  },
+  "features": [
+    {
+      "name": "agent-conf",
+      "title": "Generalized English SDD architecture package and stack-agnostic validation layer in packages/agent-conf",
+      "description": "Extract and generalize the pure Spec Driven Development (SDD) model into packages/agent-conf as a static template package and read-only validation library/CLI (without init/update commands or skills). It must include exclusively the 5 pure SDD agents (leader, spec_author, implementer, reviewer, commiter) in dot-free platform folders (agents/, claude/, codex/), fully generalized English system prompts, English SDD docs/templates, and English EARS specs decoupled from any target stack, an agnostic validation layer enforcing English EARS specs and harness contracts across heterogeneous projects, automated workspace tests, and synced English dogfooding at the root of Olcina-IA.",
+      "sdd": true,
+      "status": "done",
+      "acceptance_criteria": [
+        "Create packages/agent-conf as a static SDD template package + read-only validation library/script without init/update installation CLI commands.",
+        "Include exclusively the 5 pure SDD workflow agents (leader, spec_author, implementer, reviewer, commiter), removing any dependency or reference to skills, secure-auditer, or skill-generator in the generalized SDD model.",
+        "Organize agent platform configurations inside packages/agent-conf in dot-free directories: agents/ (Antigravity), claude/ (Claude Code), and codex/ (OpenAI Codex), along with base SDD templates (AGENTS.md, CLAUDE.md, CHECKPOINTS.md, docs/, feature_list.json, progress/, specs/).",
+        "Author all SDD system prompts, core harness templates, adapter templates, and specs strictly in English, using standard English EARS syntax (SHALL / SHALL NOT; Ubiquitous, WHEN, WHILE, WHERE, IF ... THEN; rejecting weak verbs such as can, could, may, might, should, support/supports).",
+        "Fully generalize prompts, rules, and SDD templates so they do not depend on any project-specific stack or tooling (no Turborepo, pnpm, Next.js, TypeScript, Vercel, etc.), delegating project specifics to the validated adapter layer (docs/architecture.md, docs/conventions.md, docs/verification.md).",
+        "Provide an agnostic validation layer (exported library + read-only CLI executable) capable of validating both source templates in packages/agent-conf and any heterogeneous consumer project (.agents, .claude, .codex): harness file structure, adapter docs contract without unresolved placeholders or empty commands, syntax/tool restrictions/parity of the 5 pure SDD agents without skills, English EARS spec validation, and feature_list.json invariants.",
+        "Configure automated test execution in the workspace (pnpm test in root package.json and turbo.json) with full happy-path and error-path test coverage for the validation layer and packages/agent-conf templates.",
+        "Apply dogfooding in Olcina-IA: packages/agent-conf is the single source of truth, and the Olcina-IA root syncs the English SDD harness and 5 pure SDD agents (preserving Turborepo managed block in AGENTS.md), updates root docs/ in English including docs/architecture.md, docs/conventions.md, docs/specs.md, and docs/verification.md, and passes agnostic validation with canonical parity."
+      ]
+    },
+    {
+      "name": "multi-platform-agent-conf",
+      "title": "Expand packages/agent-conf to all 9 multi-agent platforms (10 tools) with leader as default project agent and full Olcina-IA dogfooding",
+      "description": "Extend packages/agent-conf (@repo/agent-conf) to cover all major coding-agent platforms based on their official documentation — Claude Code (claude/), Gemini CLI (gemini/), Antigravity and the universal AGENTS standard unified in agents/, OpenCode (opencode/), DeepSeek Harness (dsh/), OpenAI Codex (codex/), JetBrains Junie (junie/), Cursor (cursor/), and GitHub Copilot (github/) — configuring the five pure English SDD workflow agents (leader, spec_author, implementer, reviewer, commiter) and making leader the default project agent on every platform using each platform's native setting or always-on rule/instruction mechanism. Update the zero-runtime-dependency validation library and read-only CLI to enforce all 9 platforms in template mode, validate present or selected platforms (and all 9 platforms under canonical parity) in project mode, and synchronize all 9 dot-prefixed platform configurations plus root entry files into Olcina-IA (full dogfooding).",
+      "sdd": true,
+      "status": "done",
+      "acceptance_criteria": [
+        "Organize all 9 dot-free platform configurations inside packages/agent-conf covering all 10 requested tools: agents/ (unified Antigravity and universal .agents standard), claude/ (Claude Code), codex/ (OpenAI Codex), gemini/ (Gemini CLI), opencode/ (OpenCode V2), dsh/ (DeepSeek Harness Cordis bundle patch), junie/ (JetBrains Junie), cursor/ (Cursor), and github/ (GitHub Copilot), plus root instruction entry templates AGENTS.md, CLAUDE.md, and GEMINI.md.",
+        "Configure all 5 pure SDD workflow agents (leader, spec_author, implementer, reviewer, commiter; using spec-author as the Cordis preset id in DeepSeek Harness where preset IDs require lowercase letters, digits, and hyphens) strictly in English, stack-agnostic, skill-free, with role-appropriate tool/permission restrictions and cross-platform heading and output-contract parity across all 9 platforms.",
+        "Configure leader as the default project agent on every platform according to official documentation: native default settings for Claude Code (claude/settings.json with agent: leader), OpenCode (opencode/opencode.json with default_agent: leader), and DeepSeek Harness (dsh/cordis.patch.yml overriding agent-preset-registry default: leader); always-on rules or root context instructions for Antigravity/Agents (agents/rules/sdd-leader.md with trigger: always_on and AGENTS.md), Gemini CLI (gemini/settings.json context.fileName and GEMINI.md), JetBrains Junie (junie/rules/sdd-leader.md and junie/config.json), Cursor (cursor/rules/sdd-leader.mdc with alwaysApply: true), GitHub Copilot (github/copilot-instructions.md), and OpenAI Codex (AGENTS.md and codex/config.toml).",
+        "Extend the zero-runtime-dependency validation library and read-only CLI in packages/agent-conf to parse and validate YAML frontmatter (including OpenCode V2 permission object lists), TOML, JSON, and DeepSeek Harness Cordis YAML patch syntax, enforce default-agent contracts, role-based tool/permission restrictions, English-only content, skill-free invariants, and cross-platform parity across all 9 platforms.",
+        "In template mode, require all 9 dot-free platform directories and forbid all 9 dot-prefixed platform directories (.agents, .claude, .codex, .gemini, .opencode, .dsh, .junie, .cursor, .github) and skills/ directories; in project mode, auto-detect and validate all present platform directories (requiring at least one platform), support optional explicit platform filtering via options and CLI, and enforce all 9 platforms when canonicalTemplateRoot is provided.",
+        "Synchronize all 9 dot-prefixed platform configurations (.agents/, .claude/, .codex/, .gemini/, .opencode/, .dsh/, .junie/, .cursor/, .github/) and root entry files (AGENTS.md preserving the Turborepo managed block, CLAUDE.md, GEMINI.md) in the root of Olcina-IA with full canonical parity against packages/agent-conf, updating docs/architecture.md and packages/agent-conf/README.md accordingly.",
+        "Add automated tests in packages/agent-conf covering every new requirement (happy paths, syntax/contract/default-agent/role-tool error paths, project-mode platform detection/filtering, and full Olcina-IA dogfooding validation) with pnpm lint, pnpm check-types, pnpm test, and pnpm build all green."
+      ]
+    }
+  ]
+}
