@@ -1,0 +1,93 @@
+# `olcina-ia`
+
+> **Provisional Name Notice:** Both the npm package name (`olcina-ia`) and binary commands (`olcina-ia`, `olcina`) are **provisional** and likely to change in a future release before general availability.
+
+Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed programmatic library.
+
+`olcina-ia` installs, configures, extends, and validates the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`) across nine coding-agent platforms covering ten tools, bundling canonical templates and read-only validation logic into a standalone npm package with only `@clack/prompts` and `picocolors` at runtime.
+
+## Supported Platforms (9 Platforms, 10 Tools)
+
+| Platform ID | Tool(s)                                    | Generated Project Files                                                  |
+| ----------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| `agents`    | Antigravity & Universal `.agents` Standard | `.agents/rules/sdd-leader.md`, `.agents/agents/*.md`                     |
+| `claude`    | Claude Code                                | `CLAUDE.md`, `.claude/settings.json`, `.claude/agents/*.md`              |
+| `codex`     | OpenAI Codex                               | `.codex/config.toml`, `.codex/agents/*.toml`                             |
+| `gemini`    | Gemini CLI                                 | `GEMINI.md`, `.gemini/settings.json`, `.gemini/agents/*.md`              |
+| `opencode`  | OpenCode V2                                | `.opencode/opencode.json`, `.opencode/agents/*.md`                       |
+| `dsh`       | DeepSeek Harness (Cordis)                  | `.dsh/package.json`, `.dsh/cordis.patch.yml`                             |
+| `junie`     | JetBrains Junie                            | `.junie/config.json`, `.junie/rules/sdd-leader.md`, `.junie/agents/*.md` |
+| `cursor`    | Cursor                                     | `.cursor/rules/sdd-leader.mdc`, `.cursor/agents/*.md`                    |
+| `github`    | GitHub Copilot                             | `.github/copilot-instructions.md`, `.github/agents/*.agent.md`           |
+
+## Installation
+
+Requires **Node.js >= 24**.
+
+```bash
+# Provisional package and binary names (subject to rename)
+npx olcina-ia init
+# or
+npm install -g olcina-ia
+olcina-ia init
+olcina init
+```
+
+## CLI Usage
+
+```text
+olcina-ia [init|add|validate] [target-dir] [options]
+olcina    [init|add|validate] [target-dir] [options]
+```
+
+### Subcommands
+
+- `init` (default): Initialize the SDD harness in a repository, auto-detect stack and verification commands, resolve all 30 `{{...}}` adapter placeholders (`docs/architecture.md`, `docs/conventions.md`, `docs/verification.md`, `feature_list.json`), install selected platforms, handle file conflicts while preserving `<!-- BEGIN:<id> -->`..`<!-- END:<id> -->` managed blocks, and run post-install harness validation.
+- `add`: Add one or more platforms to a repository while leaving existing configured adapter and core files untouched unless missing or `--overwrite` is supplied. Requires `--platforms <csv>` when `--yes` is set.
+- `validate`: Run read-only `project`-mode SDD harness validation on the target repository.
+
+### Options
+
+- `--root <dir>` — Target repository directory (defaults to current working directory).
+- `--platforms <csv>` — Comma-separated list of platforms (`agents,claude,codex,gemini,opencode,dsh,junie,cursor,github`).
+- `--yes`, `-y` — Accept auto-detected defaults non-interactively.
+- `--overwrite` — Overwrite existing files while preserving `<!-- BEGIN:... -->`..`<!-- END:... -->` managed blocks.
+- `--skip-existing` — Skip existing files and create only missing files.
+- `--dry-run` — Preview planned creations, overwrites, and skips without writing to disk.
+- `--no-validate` — Skip post-install harness validation on `init` or `add`.
+- `--json` — Emit machine-readable JSON output for `init`, `add`, or `validate`.
+- `--help`, `-h` — Show CLI help and exit `0`.
+- `--version`, `-v` — Show CLI version and exit `0`.
+
+### Exit Codes
+
+- `0`: Operation succeeded (or `--help` / `--version`).
+- `1`: Validation failed, or interactive setup was cancelled (`CTRL+C`).
+- `2`: Invalid CLI usage (unknown flag, invalid `--platforms`, conflicting flags, or interactive mode without TTY and without `--yes`).
+
+## Programmatic API
+
+```ts
+import {
+  AGENT_PLATFORMS,
+  addPlatforms,
+  detectProjectContext,
+  formatCliValidationReport,
+  initHarness,
+  planHarnessInstallation,
+  runCli,
+  validateProjectHarness,
+} from "olcina-ia";
+
+const detection = detectProjectContext("/path/to/repo");
+const result = await initHarness({
+  rootDir: "/path/to/repo",
+  platforms: ["claude", "cursor", "github"],
+  conflictPolicy: "skip",
+  validate: true,
+});
+```
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
