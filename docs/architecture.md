@@ -15,6 +15,7 @@ apps/
 
 packages/
 ├── agent-conf/           # @repo/agent-conf — 9-platform English static SDD templates (10 tools) and read-only validator
+├── cli/                  # olcina-ia (provisional name) — public interactive SDD harness CLI and typed library
 ├── ui/                   # @repo/ui — shared React component library
 ├── eslint-config/        # @repo/eslint-config — shared ESLint configuration
 └── typescript-config/    # @repo/typescript-config — shared base tsconfig
@@ -28,12 +29,14 @@ packages/
 2. **Clear separation between applications and shared packages:**
    - `apps/web/` and `apps/docs/` contain routes, pages, layouts, and app-specific Next.js logic.
    - `packages/agent-conf/` (`@repo/agent-conf`) is the single source of truth for the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`), nine dot-free platform folders covering ten coding-agent tools (`agents/` unifying Antigravity and the universal `.agents` standard, `claude/`, `codex/`, `gemini/`, `opencode/`, `dsh/`, `junie/`, `cursor/`, `github/`), default `leader` project agent configuration across every platform, root entry templates (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), stack-agnostic base/adapter templates, and zero-runtime-dependency read-only validation library + CLI (`agent-conf-validate`, supporting `platforms` / `--platforms <csv>` filtering and canonical parity checks). The `Olcina-IA` repository root dogfoods and synchronizes all nine dot-prefixed platform configurations plus root entry files from this canonical English SDD core.
+   - `packages/cli/` (`olcina-ia` — provisional package name and `olcina-ia` / `olcina` binaries subject to future rename) exposes the public interactive `@clack/prompts` + `picocolors` TUI, non-interactive CLI (`init`, `add`, `validate`), and typed programmatic API for installing and validating the multi-platform SDD harness across consumer repositories. At build time (`scripts/build.mjs`), `packages/cli` copies canonical templates into `dist/templates/` and compiled `@repo/agent-conf/dist/**` validator modules into `dist/vendor/agent-conf/`, rewriting all `"@repo/agent-conf"` specifiers so the published tarball runs standalone with exclusively `@clack/prompts` and `picocolors` in runtime `dependencies`.
    - `packages/ui/` hosts only reusable UI components and primitives shared across apps, decoupled from app routes or secrets.
    - `packages/eslint-config/` and `packages/typescript-config/` centralize shared tooling configurations across the monorepo.
 
 3. **Clean dependency boundaries:**
    - Applications depend on `packages/*`, never on another application (`web` ↔ `docs`).
-   - `packages/agent-conf` introduces zero external runtime dependencies and never couples its SDD templates to `Olcina-IA` or any specific technology stack.
+   - `packages/agent-conf` (`@repo/agent-conf`) remains strictly internal (`private: true`), zero-runtime-dependency, and read-only, and never couples its SDD templates to `Olcina-IA` or any specific technology stack.
+   - `packages/cli` (`olcina-ia`) references `@repo/agent-conf` strictly in `devDependencies` (`workspace:*`) for build-time bundling and workspace typechecking, declaring zero `workspace:*` entries in runtime `dependencies`.
    - Never introduce circular dependencies between workspace packages.
 
 4. **Strict TypeScript:**
@@ -50,5 +53,5 @@ packages/
 
 - ❌ Do not use `console.log()` for debugging or error handling; use explicit typed error handling.
 - ❌ Do not duplicate UI components between `apps/web` and `apps/docs` when they belong in `@repo/ui`.
-- ❌ Do not introduce circular workspace dependencies or couple `packages/agent-conf` templates to `Olcina-IA` stack details.
+- ❌ Do not introduce circular workspace dependencies, couple `packages/agent-conf` templates to `Olcina-IA` stack details, or add runtime dependencies or file-mutation logic to `packages/agent-conf`.
 - ❌ Do not skip typecheck, lint, build, or automated tests when closing a feature.
