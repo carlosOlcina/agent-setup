@@ -1,55 +1,62 @@
-# Verificación — Cómo demostrar que el trabajo funciona
+# Verification — Proving the Work Functions
 
-> Regla de oro: **el agente no dice "funciona", lo demuestra**.
-> Toda feature termina con evidencia ejecutable, no con afirmaciones.
+> Golden rule: **an agent never claims "it works" — it proves it**.
+> Every feature ends with executable evidence, never bare assertions.
+> This file is the single source of truth for the project's verification commands.
 
-## Niveles de verificación
+## Project Commands (`Olcina-IA`)
 
-### Nivel 1 — Lint y Comprobación de Tipos (obligatorio siempre)
+| Check | Command | Status |
+|---|---|---|
+| **Lint** | `pnpm lint` (`turbo run lint`) | Mandatory, active (`eslint --max-warnings 0`) |
+| **Typecheck** | `pnpm check-types` (`turbo run check-types`) | Mandatory, active (`tsc --noEmit` / `next typegen`) |
+| **Tests** | `pnpm test` (`turbo run test`) | Mandatory, active (`node --test` in `@repo/agent-conf`) |
+| **Build** | `pnpm build` (`turbo run build`) | Mandatory when modifying routes, configs, or bundling |
 
-Todo cambio en el monorepo debe pasar sin errores ni warnings (`--max-warnings 0`):
+> **Note on tests and harness validation:** `pnpm test` runs `turbo run test` (with `"dependsOn": ["build", "^build"]` in `turbo.json`), executing the native `node --test` (Node >= 24) test suite in `packages/agent-conf`, including full `project`-mode canonical validation of `Olcina-IA` against the source of truth in `packages/agent-conf`.
 
-```bash
-pnpm run lint
-pnpm run check-types
-```
+## Verification Levels
 
-### Nivel 2 — Tests automatizados (obligatorio para cerrar features)
+### Level 1 — Unit and Integration Tests (Mandatory)
 
-Toda función de dominio, comando del CLI o componente relevante introducido en una feature debe contar con tests que:
-1. Cubran el camino feliz (*happy path*).
-2. Cubran al menos un caso de error o borde (*edge case*).
-
-```bash
-pnpm exec turbo run test
-```
-
-### Nivel 3 — Build del Monorepo (obligatorio cuando se tocan apps o paquetes compartidos)
-
-Verifica que `apps/web`, `apps/docs` y los paquetes de `packages/*` compilan limpiamente:
+Every new public function, hook, or module with logic must have at least one test that:
+1. Covers the happy path and asserts the concrete expected outcome.
+2. Covers at least one relevant error path or edge case.
 
 ```bash
-pnpm run build
+pnpm test
 ```
 
-### Nivel 4 — Trazabilidad de requirements (obligatorio para features con `"sdd": true`)
-
-Cada requisito `R<n>` definido en `specs/<name>/requirements.md` debe poder mapearse a al menos un test concreto en `apps/*` o `packages/*`. El agente `reviewer` verifica esta matriz de trazabilidad en `progress/review_<name>.md` y rechaza el cierre si algún `R<n>` carece de cobertura.
-
-### Nivel 5 — Verificación en tiempo de ejecución en Next.js (cuando aplique a UI/Rutas)
-
-Cuando se modifiquen rutas o componentes visuales en `apps/web` o `apps/docs`, utiliza la skill `next-dev-loop` o inspección en navegador si el entorno lo permite. Si el entorno headless no dispone de navegador para captura visual, documéntalo explícitamente en `progress/impl_<name>.md` para validación visual del humano en la segunda puerta de aprobación.
-
-## Anti-patrones (no hacer)
-
-- ❌ *"He añadido el componente / comando, debería funcionar"* → falta evidencia ejecutable.
-- ❌ Tests superficiales que no comprueban el resultado real ni el requisito `R<n>`.
-- ❌ Marcar una feature como `done` con `pnpm run lint` o `pnpm run check-types` en rojo.
-
-## Verificación final antes de cerrar sesión
+### Level 2 — Lint and Typecheck (Mandatory)
 
 ```bash
-pnpm run lint && pnpm run check-types && pnpm run build
+pnpm lint
+pnpm check-types
 ```
 
-Si algún paso falla y no puede resolverse dentro del alcance de la sesión, **no** marques la feature como `done`: documenta el fallo en `progress/current.md` y marca el estado como `blocked` en `feature_list.json`.
+Both must finish with `0` errors and `0` warnings (`--max-warnings 0`).
+
+### Level 3 — Build (When Applicable or Before Release)
+
+```bash
+pnpm build
+```
+
+### Level 4 — Requirement Traceability (Mandatory for `"sdd": true`)
+
+Every `R<n>` in `specs/<name>/requirements.md` must map to at least one concrete test in the project test suite. `reviewer` rejects the feature if coverage is missing.
+
+## Anti-Patterns (Do Not)
+
+- ❌ "I added the feature, it looks good." → missing executable evidence.
+- ❌ A test that only checks no exception was thrown → must assert concrete outputs or side effects.
+- ❌ Reporting tests green when not executed after the last edit or run with undeclared partial filters.
+- ❌ Marking a feature `done` while lint, typecheck, build, or tests fail.
+
+## Final Verification Before Closing a Session
+
+```bash
+pnpm lint && pnpm check-types && pnpm test && pnpm build
+```
+
+If any check fails or required test infrastructure is missing, **do not** mark the feature `done`. Document the blocker in `progress/current.md` and set `"status": "blocked"` in `feature_list.json`.

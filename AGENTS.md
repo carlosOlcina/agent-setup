@@ -11,158 +11,102 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 
 ---
 
-# Harness Engineering — Spec Driven Development (SDD)
+# Harness Engineering — Spec Driven Development
 
-> Este archivo es el **punto de entrada** para cualquier agente que trabaje en este
-> repositorio. NO es una biblia de reglas: es un **mapa**. Lee solo lo que
-> necesites cuando lo necesites (divulgación progresiva).
+> This file is the **entry point** for any agent working in this repository.
+> It is NOT a wall of rules: it is a **map**. Read only what you need when
+> you need it (progressive disclosure).
 
-## 1. Antes de empezar (obligatorio)
+## 1. Before You Start (Mandatory)
 
-1. Ejecuta `pnpm run lint && pnpm run check-types` para verificar el estado del monorepo.
-2. Lee `progress/current.md` para entender en qué estado quedó la última sesión.
-3. Lee `feature_list.json`. Toda feature nueva (`"sdd": true`) pasa por
-   **Spec Driven Development** — ver `docs/specs.md` y §4 de este archivo.
-4. Lee `docs/OVERVIEW.md` y `docs/specs.md` antes de tocar cualquier spec o feature con `"sdd": true`.
+1. Operate by default in the SDD `leader` orchestrator role unless explicitly invoked as a specialist (`spec_author`, `implementer`, `reviewer`, `commiter`).
+2. Run the baseline verification commands defined in `docs/verification.md` to confirm repository health.
+3. Read `progress/current.md` to understand where the previous session left off.
+4. Read `feature_list.json`. Every new feature with `"sdd": true` follows **Spec Driven Development** — see `docs/specs.md` and §4.
+5. Read `docs/specs.md` before authoring or implementing any spec or feature with `"sdd": true`.
 
-## 2. Mapa del repositorio
+## 2. Repository Map
 
-| Archivo / carpeta            | Qué contiene                                                                | Cuándo leerlo |
-|------------------------------|-----------------------------------------------------------------------------|---------------|
-| `docs/OVERVIEW.md`           | Visión general del ecosistema Olcina-IA (Hub Web + CLI), curación/autoría y alcance MVP vs futuro | Al iniciar contexto sobre el producto |
-| `feature_list.json`          | Lista de tareas con estado (`pending` / `spec_ready` / `in_progress` / `done` / `blocked`) | Siempre, al empezar |
-| `progress/current.md`        | Estado de la sesión actual                                                  | Siempre, al empezar |
-| `progress/history.md`        | Bitácora append-only de sesiones anteriores                                 | Si necesitas contexto histórico |
-| `specs/<feature>/`           | `requirements.md` + `design.md` + `tasks.md` (Kiro-style)                   | Antes de implementar cualquier feature con `"sdd": true` |
-| `docs/architecture.md`       | Qué significa "hacer un buen trabajo" en este proyecto                      | Antes de implementar |
-| `docs/conventions.md`        | Reglas de estilo, nombres, estructura y estándar de skills/atribución       | Antes de escribir código |
-| `docs/specs.md`              | Proceso SDD: EARS notation, los 3 archivos, puertas de aprobación humana y cierre con PR | Antes de redactar o leer un spec |
-| `docs/verification.md`       | Cómo verificar que tu trabajo funciona (incluye trazabilidad requirements)  | Antes de declarar una tarea como `done` |
-| `CHECKPOINTS.md`             | Criterios objetivos de "estado final correcto"                              | Para auto-evaluarte |
-| `.agents/agents/`            | Definiciones de subagentes (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`, `skill-generator`, `secure-auditer`) | Si orquestas trabajo |
-| `.agents/skills/`            | Agent Skills instaladas en el proyecto                                      | Según la tecnología o tarea a abordar |
-| `apps/web/`                  | Next.js 16 App: Plataforma Web (Hub / Catálogo de skills y workflows)       | Para implementar frontend del catálogo |
-| `apps/docs/`                 | Next.js 16 App: Portal de documentación del ecosistema                      | Para implementar o actualizar docs web |
-| `packages/ui/`               | Librería de componentes React compartidos (`@repo/ui`)                      | Para componentes compartidos entre `web` y `docs` |
-| `packages/cli/`              | (Planeado en MVP) CLI instalador y sincronizador de skills y flujos SDD     | Para implementar la herramienta CLI |
+| File / Directory | Purpose | When to Read |
+|---|---|---|
+| `feature_list.json` | Task backlog with status (`pending` / `spec_ready` / `in_progress` / `done` / `blocked`) | Always, at session start |
+| `progress/current.md` | Live state of the active session | Always, at session start |
+| `progress/history.md` | Append-only log of closed sessions | When historical context is needed |
+| `specs/<feature>/` | `requirements.md` + `design.md` + `tasks.md` (Kiro-style) | Before implementing any `"sdd": true` feature |
+| `docs/architecture.md` | Project architecture, module/layer layout, and quality standards | Before designing or implementing |
+| `docs/conventions.md` | Style, naming, structure, error-handling, and testing conventions | Before writing code |
+| `docs/specs.md` | SDD workflow: strict English EARS notation, the 3 spec files, human gates, and PR closeout | Before authoring or reviewing a spec |
+| `docs/verification.md` | Exact verification commands and requirement traceability rules | Before declaring any task `done` |
+| `CHECKPOINTS.md` | Objective C1–C6 criteria for a healthy final state | For self-check and review |
+| `.agents/agents/` and `.agents/rules/` | Unified Antigravity and universal `.agents` standard (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`, plus always-on `sdd-leader.md`) | When orchestrating work in Antigravity or `.agents`-compatible tools |
+| `.claude/agents/`, `.claude/settings.json`, and `CLAUDE.md` | Claude Code subagent configuration, default `leader` setting, and entry import | When orchestrating work in Claude Code |
+| `.codex/config.toml` and `.codex/agents/` | OpenAI Codex multi-agent configuration and subagents | When orchestrating work in OpenAI Codex |
+| `.gemini/settings.json`, `.gemini/agents/`, and `GEMINI.md` | Gemini CLI context configuration, subagents, and default `leader` entry instruction | When orchestrating work in Gemini CLI |
+| `.opencode/opencode.json` and `.opencode/agents/` | OpenCode V2 default `leader` setting and permission-scoped agents | When orchestrating work in OpenCode |
+| `.dsh/package.json` and `.dsh/cordis.patch.yml` | DeepSeek Harness Cordis bundle overriding default preset to `leader` and registering the 5 SDD presets | When orchestrating work in DeepSeek Harness |
+| `.junie/config.json`, `.junie/rules/`, and `.junie/agents/` | JetBrains Junie configuration, default `leader` rule, and subagents | When orchestrating work in JetBrains Junie |
+| `.cursor/rules/` and `.cursor/agents/` | Cursor always-on `leader` rule (`sdd-leader.mdc`) and subagents | When orchestrating work in Cursor |
+| `.github/copilot-instructions.md` and `.github/agents/` | GitHub Copilot default `leader` instructions and `.agent.md` subagents | When orchestrating work in GitHub Copilot |
 
-## 3. Reglas duras (no negociables)
+Consult `docs/architecture.md` for the concrete module, package, and layer layout of this project.
 
-- **Una sola feature a la vez.** No mezcles cambios de varias tareas en la misma sesión.
-- **No declares una tarea `done` sin validaciones y pruebas verdes.** Ejecuta
-  `pnpm run lint && pnpm run check-types` (y `pnpm exec turbo run test` / `pnpm run build` según corresponda) y asegúrate de que todo pasa.
-- **No saltes la fase de spec.** Toda feature con `"sdd": true` debe pasar
-  por `spec_author` y obtener aprobación humana antes de tocar código.
-- **No saltes las puertas de aprobación humana.** El `leader` detiene el flujo
-  en `spec_ready` (aprobación del spec) y de nuevo tras el `APPROVED` del
-  `reviewer` (aceptación de la feature), y espera.
-- **No cierres una feature sin commits atómicos y PR.** Tras el OK humano,
-  el `leader` lanza al `commiter`, que crea la rama `feat/<name>`, commitea en
-  unidades atómicas, hace push y abre la PR contra `main`.
-- **Atribución obligatoria en recursos de terceros.** Toda *skill* o flujo de
-  terceros debe mantener y mostrar siempre su autoría original, licencia y enlace a la fuente.
-- **Documenta lo que haces** en `progress/current.md` mientras trabajas, no al final.
-- **Deja el repositorio limpio** antes de cerrar la sesión (ver §5).
-- **Si no sabes algo, busca en `docs/`** antes de inventarlo.
+## 3. Hard Rules (Non-Negotiable)
 
-## 4. Flujo de trabajo (SDD)
+- **Default project agent (`leader`).** By default, every coding-agent session starts in the SDD `leader` orchestrator role and delegates work to `spec_author`, `implementer`, `reviewer`, and `commiter`; never edit application source code directly as `leader`.
+- **One feature at a time.** Never mix changes from multiple features in the same session.
+- **Never declare a task `done` without green verification.** Run every mandatory command in `docs/verification.md` and confirm all pass.
+- **Never skip the spec phase.** Every feature with `"sdd": true` must go through `spec_author` and receive human approval before any code is touched.
+- **Never bypass the human approval gates.** The `leader` stops at `spec_ready` (spec approval) and after `reviewer` `APPROVED` (feature acceptance), and waits for the human.
+- **Never close a feature without atomic commits and a PR.** After human sign-off, the `leader` invokes `commiter` to create `feat/<name>`, make atomic commits, push, and open a PR against `main`.
+- **Document as you work** in `progress/current.md` in real time, not after finishing.
+- **Leave the repository clean** before closing the session (see §5).
+- **If you are unsure, read `docs/`** instead of guessing.
+
+## 4. Workflow (SDD)
 
 ```text
-pending → [spec_author] → spec_ready → ⏸ HUMANO APRUEBA → in_progress
-       → [implementer → reviewer] → ⏸ HUMANO ACEPTA
+pending → [spec_author] → spec_ready → ⏸ HUMAN APPROVES → in_progress
+       → [implementer → reviewer] → ⏸ HUMAN ACCEPTS
        → [implementer: done] → [commiter: commits + PR]
 ```
 
-1. El `leader` detecta la primera feature `pending` con `"sdd": true`.
-2. El `leader` lanza `spec_author`, que crea
-   `specs/<name>/{requirements,design,tasks}.md` y marca el status como
-   `spec_ready`.
-3. **Pausa.** El humano lee el spec en `specs/<name>/` y aprueba (o pide cambios).
-4. Una vez aprobado, el `leader` cambia el status a `in_progress` y lanza `implementer`.
-5. El `implementer` ejecuta `tasks.md` una a una, marcándolas `[x]`.
-6. El `reviewer` verifica trazabilidad `R<n>` ↔ test y tasks completas;
-   aprueba o rechaza. Si rechaza, el `leader` relanza al `implementer` con el
-   feedback y repite el ciclo.
-7. Si aprueba, **pausa de nuevo**: el `leader` presenta el veredicto y
-   pregunta al humano si todo está OK o quiere modificar algo. Si pide
-   cambios, se ajusta la feature (`implementer` si es dentro del spec;
-   `spec_author` + nueva aprobación si cambia el spec) y se repite el paso 6.
-8. Con el OK humano, el `implementer` marca `done` y mueve el resumen a
-   `progress/history.md`.
-9. El `leader` lanza al `commiter`, que crea la rama `feat/<name>`, hace
-   commits atómicos, push y abre la PR contra `main`
-   (`progress/pr_<name>.md`).
+1. `leader` locates the first `pending` feature with `"sdd": true` (or coordinates based on current state in `feature_list.json`).
+2. `leader` invokes `spec_author`, who creates `specs/<name>/{requirements,design,tasks}.md` in English and transitions status to `spec_ready`.
+3. **Pause.** The human reviews `specs/<name>/` and approves (or requests revisions).
+4. Once approved, `leader` changes status to `in_progress` and invokes `implementer`.
+5. `implementer` executes `tasks.md` in order, checking off `[x]` each completed task.
+6. `reviewer` verifies `R<n>` ↔ test traceability, completed tasks, verification commands, and `CHECKPOINTS.md`; issues `APPROVED` or `CHANGES_REQUESTED`. On rejection, `leader` re-invokes `implementer` with concrete feedback and repeats the review loop.
+7. Upon `APPROVED`, **pause again**: `leader` summarizes the verdict and asks the human whether everything is acceptable or changes are needed. If changes are requested, adjust via `implementer` (in-scope) or `spec_author` + re-approval (scope change) and repeat step 6.
+8. After human sign-off, `implementer` marks the feature `done` and appends the session summary to `progress/history.md`.
+9. `leader` invokes `commiter` to create `feat/<name>`, make atomic commits, push, and open the PR against `main` (`progress/pr_<name>.md`).
 
-## 5. Cierre de sesión (lifecycle)
+Subagents exchange artifacts via files on disk (`specs/<name>/`, `progress/*.md`) rather than dumping long specs or diffs into chat.
 
-Antes de terminar:
+## 5. Session Close (Lifecycle)
 
-1. Ejecuta `pnpm run lint && pnpm run check-types` (y tests/build aplicables) — todo verde.
-2. Si la tarea está acabada y el humano ha dado el OK: marca
-   `status: "done"` en `feature_list.json` (lo hace el `implementer`) y
-   lanza al `commiter` para rama `feat/<name>`, commits atómicos, push y
-   PR contra `main`.
-3. Mueve el resumen de `progress/current.md` al final de `progress/history.md`.
-4. Vacía `progress/current.md` dejando solo la plantilla.
-5. No dejes archivos temporales, ni `console.log()` de debug, ni TODOs sin contexto.
+Before finishing a session:
 
-## 6. Si te bloqueas
+1. Run all mandatory verification commands from `docs/verification.md` — all green.
+2. If the feature is complete and human sign-off has been granted: `implementer` sets `"status": "done"` in `feature_list.json`, and `leader` invokes `commiter` for branch `feat/<name>`, atomic commits, push, and PR against `main`.
+3. Append the session summary from `progress/current.md` to the end of `progress/history.md`.
+4. Reset `progress/current.md` to its empty template.
+5. Leave no temporary files, debug logs, or untracked TODOs behind.
 
-- Relee la sección relevante de `docs/`.
-- Si la herramienta no hace lo que esperas, **no inventes un workaround**:
-  documenta el bloqueo en `progress/current.md` y para la sesión.
+## 6. If You Get Blocked
 
----
+- Re-read the relevant section of `docs/`.
+- If a tool or verification check fails unexpectedly, **never invent a silent workaround**: document the blocker in `progress/current.md` (and mark `"status": "blocked"` if appropriate) and stop the session.
 
-# Información clave del proyecto
+## 7. General Engineering and Style Rules
 
-## 1. Datos sobre el proyecto
-
-- **Nombre:** Olcina-IA
-- **Qué es:** Ecosistema compuesto por una **Plataforma Web (Hub/Catálogo)** (`apps/web` y `apps/docs`) y una **Herramienta CLI** (`packages/cli`) para centralizar, distribuir, instalar y sincronizar mis setups personalizados de IA, *Agent Skills* y flujos de trabajo (*workflows* como este mismo ciclo SDD).
-- **Criterio de curación y autoría:** Registro *opinionated* (curado por mí) con las mejores *skills* y configuraciones para mi flujo de trabajo. Pueden ser propias o de terceros; en las de terceros es **requisito estricto mantener y mostrar siempre la atribución, autoría original y enlace a la fuente**.
-- **Interoperabilidad del CLI:** 100% compatible con el estándar abierto de herramientas de *skills* existente (`.agents/skills/<name>/SKILL.md`, `skills-lock.json`), actuando como gestor extendido para *skills* y *workflows* SDD sin romper la compatibilidad estándar.
-- **Alcance actual vs. futuro:** El foco actual (MVP) es definir los flujos base, la estructura del repositorio, el catálogo web y el CLI instalador. La idea de una *capa de memoria persistente entre sesiones* está en el aire como **Backlog Exploratorio (Out of Scope)** — ver `docs/OVERVIEW.md`.
-
-## 2. Reglas de estilo
-
-- Todo el código generado debe seguir las siguientes reglas:
-- Usar siempre el idioma **inglés** en el código fuente: comentarios de código, nombres de variables, funciones, clases, tipos y archivos.
-- Priorizar la simplicidad sobre la complejidad.
-- Evitar duplicación de código (DRY).
-- Seguir el principio KISS.
-- Aplicar SOLID cuando tenga sentido.
-- No añadir comentarios innecesarios; el código debe ser autoexplicativo.
-- Utilizar nombres descriptivos para variables, funciones, clases y archivos.
-- Mantener funciones pequeñas y con una única responsabilidad.
-- Evitar números y cadenas mágicas; utilizar constantes.
-- No utilizar abreviaturas salvo que sean ampliamente conocidas.
-- Mantener una estructura consistente en todo el proyecto.
-- Respetar el formateo configurado por Prettier y las reglas de ESLint.
-- No deshabilitar reglas del linter sin una justificación.
-- No introducir dependencias nuevas sin que aporten un beneficio claro.
-- Preferir composición frente a herencia cuando sea posible.
-- Eliminar código muerto y código comentado.
-- Evitar optimizaciones prematuras.
-- Manejar los errores de forma explícita y consistente.
-- No asumir valores nulos o indefinidos; validar cuando sea necesario.
-- Mantener la compatibilidad con la arquitectura existente del proyecto.
-- Generar código listo para producción.
-- Antes de modificar código existente, entender su contexto.
-- Reutilizar componentes y utilidades existentes antes de crear otros nuevos.
-- No cambiar APIs públicas sin una justificación.
-- Mantener compatibilidad hacia atrás cuando sea posible.
-- No modificar archivos no relacionados con la tarea.
-- Si existen varias soluciones válidas, elegir la más simple.
-- Mantener el mismo estilo de código que el resto del proyecto.
-- No generar código especulativo o no utilizado.
-- Utilizar un tipado fuerte y explícito. Definir tipos, interfaces y genéricos cuando aporten claridad, evitando `any` y prefiriendo `unknown` cuando el tipo no pueda determinarse de forma segura.
-- Finalizar siempre la tarea con una solución completa, evitando dejar TODOs salvo que se solicite.
-
-## 3. Antes de empezar a trabajar (Carga de Skills)
-
-Una vez tengas idea del contexto de la tarea, carga todas las *skills* que sean necesarias para esa tarea:
-
-- Si la tarea toca `apps/web/`, `apps/docs/` o `packages/ui/` (componentes React, páginas Next.js, diseño o estilos), carga las skills relevantes de frontend/Next.js disponibles en `.agents/skills/`: `design-taste-frontend`, `minimalist-ui`, `vercel-react-best-practices`, `vercel-composition-patterns`, `next-dev-loop` o `next-cache-components-optimizer`.
-- Si la tarea toca configuración de monorepo o pipelines, carga la skill `turborepo`.
-- Si la tarea toca despliegues o configuración de Vercel, carga la skill `vercel-cli`.
+- Always use **English** in code, identifiers, comments, SDD templates, specs, and commit messages.
+- Favor simplicity over complexity (KISS), eliminate duplication (DRY), and apply SOLID where it improves clarity.
+- Write self-explanatory code; avoid redundant comments that merely restate what the code does.
+- Use descriptive names for variables, functions, classes, and files; avoid non-standard abbreviations.
+- Keep functions small with a single responsibility and extract magic numbers or strings into named constants.
+- Respect formatting and static-analysis rules defined in `docs/conventions.md` and `docs/verification.md` without disabling them unless explicitly justified.
+- Avoid adding external dependencies without a clear benefit; reuse existing modules and utilities first.
+- Prefer composition over inheritance, remove dead or commented-out code, and avoid premature optimization.
+- Handle errors explicitly and consistently; never assume nullable or missing values without validation.
+- Use the strictest typing and contract enforcement available in the project language; avoid unsafe wildcard types.
+- Do not modify files unrelated to the active feature or break public APIs without justification; deliver complete solutions without unresolved TODOs.

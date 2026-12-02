@@ -1,46 +1,59 @@
-# Convenciones de Código y Estructura
+# Code Conventions
 
-> Homogeneidad extrema. Los agentes trabajan con mayor precisión cuando el repositorio mantiene convenciones consistentes en todos sus paquetes.
+> Extreme consistency. Both humans and AI agents work faster and more reliably
+> when the entire repository follows the same conventions everywhere.
 
-## 1. Idioma y Estilo General
+## Language and Communication
 
-- **Código fuente, identificadores, comentarios y mensajes de commit técnicos:** usar **inglés** para nombres de variables, funciones, tipos, interfaces y archivos de código.
-- **Documentación del proyecto y especificaciones (`docs/`, `specs/`, `progress/`):** en español o inglés consistente según el documento, manteniendo claridad técnica y notación EARS estricta en `requirements.md`.
-- **Formato:** Prettier (`pnpm run format`) y ESLint (`pnpm run lint` con `--max-warnings 0`).
+- **Code, identifiers, comments, SDD templates, specs (`AGENTS.md`, `docs/`, `specs/`, `progress/`), and commit messages:** strictly in **English**.
+- **Commits:** **Conventional Commits** format (`<type>[scope]: <imperative description>`).
 
-## 2. TypeScript (v7.x)
+## TypeScript / JavaScript
 
-- **Strict mode activo:** heredado de `@repo/typescript-config/base.json`.
-- **Cero `any`:** prohibido usar `any`. Usa `unknown` y estrecha el tipo mediante type guards o esquemas de validación.
-- **Imports de tipos:** usa siempre `import type { ... }` para importar únicamente tipos o interfaces.
-- **Módulos:** ESM (`import` / `export`), nunca CommonJS (`require` / `module.exports`).
-- **Tipado explícito:** declara tipos de argumentos y retorno en funciones públicas exportadas entre módulos o paquetes.
+- **Base configuration:** `packages/typescript-config/base.json` (`ES2022`, `strict: true`, `noUncheckedIndexedAccess: true`, `isolatedModules: true`, `NodeNext`).
+- **Formatting:** Prettier (`pnpm format`) respecting the repository's configured rules.
+- **Linting:** shared ESLint (`@repo/eslint-config`) with `--max-warnings 0`. Never disable rules without explicit justification.
+- **Typing:** explicit types on public functions, contracts, and shared interfaces. `any` is forbidden (use `unknown` and type narrowing where needed).
+- **Constants:** extract repeated or meaningful literals into descriptive named constants; avoid magic numbers and strings.
 
-## 3. Next.js 16 & React 19 (`apps/web`, `apps/docs`, `packages/ui`)
+## Naming Conventions
 
-| Elemento                | Convención                  | Ejemplo                         |
-|-------------------------|-----------------------------|---------------------------------|
-| Rutas App Router        | `kebab-case` (`page.tsx`)   | `apps/web/app/skills/page.tsx`  |
-| Componentes React       | `PascalCase.tsx`            | `SkillCard.tsx`                 |
-| Hooks personalizados    | `use-<name>.ts` (`useX`)    | `useSkillFilter.ts`             |
-| Utilidades / Dominio    | `kebab-case.ts`             | `parse-skill-manifest.ts`       |
-| Tests                   | `*.test.ts` / `*.test.tsx`  | `SkillCard.test.tsx`            |
+| Element | Convention | Example |
+|---|---|---|
+| React components (`packages/ui`, `apps/*/`) | PascalCase (or kebab-case matching local directory pattern; keep local consistency) | `Button.tsx` / `button.tsx` |
+| React hooks | `use*.ts` / `use*.tsx` | `useFeatureFlag.ts` |
+| Services / domain modules | `*.service.ts` or descriptive kebab-case | `auth.service.ts` |
+| Pure utilities | `*.util.ts` or descriptive kebab-case | `date-format.util.ts` |
+| Types / DTOs / schemas | PascalCase with clear suffix | `CreateUserSchema`, `UserProfile` |
+| Unit / integration tests | `*.test.ts`, `*.test.tsx`, or `*.spec.ts` (consistent with workspace runner) | `cli.test.ts` |
 
-Reglas de componentes:
-- Usa **named exports** (`export function SkillCard(...)`) para componentes de librería y UI; usa `export default` únicamente donde Next.js App Router lo exige (`page.tsx`, `layout.tsx`, `error.tsx`, `loading.tsx`).
-- Mantén los componentes pequeños y con una única responsabilidad.
+## Recommended React Component Structure
 
-## 4. Estándar de Agent Skills y Workflows
+```tsx
+import type { ReactNode } from "react";
 
-Toda *skill* alojada o distribuida en este ecosistema debe respetar el estándar abierto:
+export interface CardProps {
+  title: string;
+  children: ReactNode;
+}
 
-- Ubicación en workspace: `.agents/skills/<skill-name>/SKILL.md`.
-- El campo `name` del frontmatter YAML debe ser `kebab-case` (`^[a-z0-9]+(-[a-z0-9]+)*$`) y coincidir exactamente con el nombre de su carpeta.
-- **Atribución obligatoria para terceros:**
-  - En `skills-lock.json` o en el manifiesto del catálogo deben figurar `source`, `sourceType` y enlace/referencia al repositorio original.
-  - En el propio `SKILL.md` o metadatos del catálogo, nunca eliminar los créditos ni licencias del autor original.
+export function Card({ title, children }: CardProps) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+```
 
-## 5. Testing y Manejo de Errores
+## Tests
 
-- Toda feature nueva con `"sdd": true` debe incluir tests automatizados que verifiquen cada requisito `R<n>` de su especificación.
-- Los errores deben manejarse de forma explícita y predecible (nunca silenciar errores con bloques `catch {}` vacíos ni exponer trazas internas al usuario final en la web o CLI).
+- Every new public function, service, or stateful component must have concrete tests validating both happy paths and relevant error or edge cases.
+- Use descriptive test names expressing expected behavior (`rejects invalid input with explicit error`).
+- For `"sdd": true` features, every test maps to an `R<n>` requirement in `specs/<name>/requirements.md`.
+
+## Error Handling
+
+- Validate external inputs and potentially `null`/`undefined` values at system boundaries.
+- Handle errors explicitly and consistently; never swallow exceptions silently or expose internal stack traces to end users.

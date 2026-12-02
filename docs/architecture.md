@@ -1,68 +1,54 @@
-# Arquitectura — Qué significa "hacer un buen trabajo"
+# Architecture — What "Doing a Good Job" Means
 
-> Este documento define el estándar de calidad arquitectónica de **Olcina-IA**.
-> Los agentes implementadores y revisores evalúan el código contra este archivo y contra `docs/OVERVIEW.md`.
+> This document defines the technical structure and quality bar of the repository.
+> Agents (`spec_author`, `implementer`, `reviewer`) consult and evaluate work against this file.
+> When adapting this harness to another project, update this file (together with `docs/conventions.md` and `docs/verification.md`) without modifying generic agent definitions.
 
-## Principios Arquitectónicos
+## Monorepo Structure (Olcina-IA)
 
-1. **Monorepo con Turborepo y pnpm:**
-   - El proyecto utiliza **pnpm workspaces** y **Turborepo** (`turbo.json`) para orquestar `apps/*` y `packages/*`.
-   - Ejecuta siempre las tareas a través de `pnpm run <script>` o `pnpm exec turbo run <task>` (p. ej. `pnpm run lint`, `pnpm run check-types`, `pnpm run build`).
-
-2. **Separación clara de responsabilidades en el Monorepo:**
-   - `apps/web/` — **Plataforma Web (Hub / Catálogo):** Aplicación Next.js 16 (App Router, React 19) para explorar el catálogo curado de *skills*, configuraciones y flujos SDD, visualizar su atribución y copiar comandos de instalación.
-   - `apps/docs/` — **Portal de Documentación:** Aplicación Next.js 16 servida bajo `/docs` (configurada mediante rewrites en `vercel.json`) con la documentación técnica del ecosistema, del CLI y de los flujos de trabajo.
-   - `packages/ui/` (`@repo/ui`) — **Librería de Componentes Compartidos:** Componentes de interfaz reutilizables entre `apps/web` y `apps/docs`, desacoplados de la lógica de rutas de cada app.
-   - `packages/cli/` *(en construcción dentro del MVP)* — **Herramienta CLI de Olcina-IA:** Paquete ejecutable de Node.js/TypeScript para instalar y sincronizar *skills* y flujos completos de desarrollo (como SDD) en proyectos destino.
-   - `packages/eslint-config/` y `packages/typescript-config/` — Configuraciones base estandarizadas para todo el workspace.
-
-3. **Curación *Opinionated* y Atribución Estricta:**
-   - Todo recurso del catálogo (*skill*, agente, regla o *workflow*) debe contar con metadatos estructurados claros.
-   - Si una *skill* o flujo proviene de **terceros**, el modelo de datos, la UI del catálogo (`apps/web`) y la salida del CLI (`packages/cli`) **DEBEN preservar y mostrar siempre**:
-     - Autor/a u organización original.
-     - URL del repositorio o fuente original.
-     - Licencia original.
-
-4. **Interoperabilidad 100% con el Estándar Abierto de Skills:**
-   - Las *skills* siguen la convención estándar `.agents/skills/<skill-name>/SKILL.md` y el manifiesto `skills-lock.json`.
-   - El CLI de Olcina-IA actúa como un superconjunto compatible (capaz de instalar tanto *skills* estándar como flujos multi-agente SDD completos) sin introducir formatos propietarios incompatibles que rompan el estándar abierto.
-
-5. **TypeScript Estricto (TypeScript 7):**
-   - Prohibido el uso de `any` (utilizar `unknown` + refinamiento de tipos o validación de esquemas cuando la entrada sea dinámica).
-   - Tipado explícito en contratos públicos, props de componentes exportados y funciones de dominio.
-
-6. **React 19 y Next.js 16 (App Router):**
-   - Preferir React Server Components (RSC) por defecto; usar `"use client"` únicamente en las hojas interactivas que requieran estado de navegador o eventos del DOM.
-   - Seguir las prácticas de `vercel-react-best-practices`, `vercel-composition-patterns` y `design-taste-frontend` para lograr interfaces de alta calidad visual y rendimiento óptimo.
-
-## Flujo del Ecosistema
+This repository is a monorepo managed with **Turborepo** and **pnpm** (`package.json`, `pnpm-workspace.yaml`, `turbo.json`), configured for multi-service deployment on Vercel (`vercel.json`):
 
 ```text
-                ┌──────────────────────────────────────────┐
-                │       Registro Curado (Olcina-IA)        │
-                │  Skills (SKILL.md) + Workflows (SDD)     │
-                │  + Metadatos de Autoría y Atribución     │
-                └───────────┬──────────────────┬───────────┘
-                            │                  │
-              ┌─────────────▼──────┐    ┌──────▼─────────────┐
-              │  Plataforma Web    │    │  Herramienta CLI   │
-              │  (apps/web & docs) │    │  (packages/cli)    │
-              │  Exploración y Docs│    │  Sync & Install    │
-              └────────────────────┘    └──────┬─────────────┘
-                                               │
-                                               ▼
-                                 ┌───────────────────────────┐
-                                 │   Proyecto Destino        │
-                                 │ .agents/skills/           │
-                                 │ .agents/agents/ (SDD)     │
-                                 │ AGENTS.md, docs/, specs/  │
-                                 └───────────────────────────┘
+apps/
+├── web/                  # Main web application (Next.js 16 + React 19)
+└── docs/                 # Documentation application (Next.js 16 + React 19, served under /docs)
+
+packages/
+├── agent-conf/           # @repo/agent-conf — 9-platform English static SDD templates (10 tools) and read-only validator
+├── ui/                   # @repo/ui — shared React component library
+├── eslint-config/        # @repo/eslint-config — shared ESLint configuration
+└── typescript-config/    # @repo/typescript-config — shared base tsconfig
 ```
 
-## Qué NO hacer (Anti-patrones)
+## Architectural Principles
 
-- ❌ **Omitir la atribución de terceros:** Nunca registrar ni renderizar una *skill* o configuración de terceros sin su autor original y enlace a la fuente.
-- ❌ **Romper la compatibilidad del estándar abierto de *skills*:** No alterar la estructura requerida de `SKILL.md` ni de `skills-lock.json` de manera que deje de funcionar con herramientas estándar.
-- ❌ **Implementar funcionalidades fuera de alcance (*Out of Scope*):** No implementar la capa de memoria persistente entre sesiones (documentada solo en el Backlog Exploratorio de `docs/OVERVIEW.md`) a menos que una feature aprobada lo indique explícitamente.
-- ❌ **Dependencias circulares entre paquetes:** `packages/ui` no debe importar de `apps/web` ni de `apps/docs`.
-- ❌ **Dejar `console.log()` de depuración o código muerto** en el repositorio.
+1. **Task orchestration via Turborepo and pnpm.**
+   Run workspace tasks through `pnpm` and `turbo` (see exact commands in `docs/verification.md`), avoiding ad-hoc direct tool invocations that bypass defined scripts.
+
+2. **Clear separation between applications and shared packages:**
+   - `apps/web/` and `apps/docs/` contain routes, pages, layouts, and app-specific Next.js logic.
+   - `packages/agent-conf/` (`@repo/agent-conf`) is the single source of truth for the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`), nine dot-free platform folders covering ten coding-agent tools (`agents/` unifying Antigravity and the universal `.agents` standard, `claude/`, `codex/`, `gemini/`, `opencode/`, `dsh/`, `junie/`, `cursor/`, `github/`), default `leader` project agent configuration across every platform, root entry templates (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), stack-agnostic base/adapter templates, and zero-runtime-dependency read-only validation library + CLI (`agent-conf-validate`, supporting `platforms` / `--platforms <csv>` filtering and canonical parity checks). The `Olcina-IA` repository root dogfoods and synchronizes all nine dot-prefixed platform configurations plus root entry files from this canonical English SDD core.
+   - `packages/ui/` hosts only reusable UI components and primitives shared across apps, decoupled from app routes or secrets.
+   - `packages/eslint-config/` and `packages/typescript-config/` centralize shared tooling configurations across the monorepo.
+
+3. **Clean dependency boundaries:**
+   - Applications depend on `packages/*`, never on another application (`web` ↔ `docs`).
+   - `packages/agent-conf` introduces zero external runtime dependencies and never couples its SDD templates to `Olcina-IA` or any specific technology stack.
+   - Never introduce circular dependencies between workspace packages.
+
+4. **Strict TypeScript:**
+   - Maintain compatibility with `packages/typescript-config/base.json` (`strict: true`, `noUncheckedIndexedAccess: true`, `isolatedModules: true`).
+   - Never use `any`; explicitly type public APIs, contracts, and component props.
+
+5. **Routing and composition:**
+   - Preserve the routing boundaries in `vercel.json` (`/docs` and `/docs/(.*)` → `docs`, `/(.*)` → `web`).
+
+6. **Verification and testing:**
+   - Every new feature with business logic, tooling, or interactive UI ships with automated tests (`pnpm test`) and keeps lint, typecheck, and build green.
+
+## What Not To Do
+
+- ❌ Do not use `console.log()` for debugging or error handling; use explicit typed error handling.
+- ❌ Do not duplicate UI components between `apps/web` and `apps/docs` when they belong in `@repo/ui`.
+- ❌ Do not introduce circular workspace dependencies or couple `packages/agent-conf` templates to `Olcina-IA` stack details.
+- ❌ Do not skip typecheck, lint, build, or automated tests when closing a feature.

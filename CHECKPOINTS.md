@@ -1,55 +1,57 @@
-# CHECKPOINTS — Evaluación del estado final
+# CHECKPOINTS — Final State Evaluation
 
-> En sistemas multi-agente no se evalúa el camino, se evalúa el destino.
-> Estos son los checkpoints objetivos que un juez (humano o IA) puede usar
-> para decidir si el proyecto está sano.
+> In multi-agent systems, you do not grade the path — you grade the destination.
+> These are the objective checkpoints a judge (human or AI) uses to decide
+> whether the repository is healthy.
 
-## C1 — El arnés está completo
+## C1 — The Harness Is Complete
 
-- [ ] Existen los archivos base: `AGENTS.md`, `feature_list.json`,
-      `progress/current.md`, `progress/history.md`.
-- [ ] Existen los documentos base en `docs/`: `docs/OVERVIEW.md`,
-      `docs/architecture.md`, `docs/conventions.md`, `docs/specs.md`,
-      `docs/verification.md`.
-- [ ] `pnpm run lint && pnpm run check-types` termina sin errores ni warnings.
+- [ ] Base harness files exist: `AGENTS.md`, `feature_list.json`,
+      `progress/current.md`, `progress/history.md`, plus active platform
+      entry files (`CLAUDE.md`, `GEMINI.md`) and configured platform directories.
+- [ ] All four core docs exist: `docs/architecture.md`, `docs/conventions.md`,
+      `docs/specs.md`, `docs/verification.md`.
+- [ ] Static-analysis and lint commands configured in `docs/verification.md` pass with zero errors.
 
-## C2 — El estado es coherente
+## C2 — State Is Coherent
 
-- [ ] Como mucho una feature en `in_progress` en `feature_list.json`.
-- [ ] Toda feature `done` tiene tests asociados que pasan y validaciones verdes.
-- [ ] `progress/current.md` está vacío (plantilla limpia) o describe la sesión activa
-      (no contiene basura de sesiones anteriores).
+- [ ] At most one feature is in `in_progress` in `feature_list.json`.
+- [ ] Every `done` feature has associated automated tests that pass (per `docs/verification.md`).
+- [ ] `progress/current.md` is either reset to its empty template or describes only the active session
+      (no leftover artifacts from prior sessions).
 
-## C3 — El código respeta la arquitectura y la curación
+## C3 — Code Respects Architecture
 
-- [ ] `apps/web/`, `apps/docs/`, `packages/ui/` (y `packages/cli/` cuando exista) respetan las fronteras de paquetes definidas en `docs/architecture.md`.
-- [ ] Toda *skill* o flujo de terceros registrado mantiene y muestra su atribución obligatoria (autoría original, licencia y enlace a la fuente).
-- [ ] Se mantiene el 100% de compatibilidad con el estándar abierto de *Agent Skills* (`.agents/skills/<name>/SKILL.md` y `skills-lock.json`).
-- [ ] No hay `console.log()` sueltos para debug, ni uso de `any`, ni TODOs sin contexto.
+- [ ] Code respects the structure, layer/module boundaries, and dependency rules
+      defined in `docs/architecture.md`.
+- [ ] Code follows the style, naming, typing, and error-handling conventions in `docs/conventions.md`.
+- [ ] There are no circular dependencies, debug logs, or contextless TODOs.
 
-## C4 — La verificación es real
+## C4 — Verification Is Real
 
-- [ ] Los paquetes y aplicaciones modificados cuentan con sus tests correspondientes.
-- [ ] `pnpm run lint && pnpm run check-types` (y `pnpm exec turbo run test` / `pnpm run build` cuando aplique) terminan en verde.
+- [ ] Unit and/or integration tests exist for added or modified modules and behaviors.
+- [ ] Every mandatory command in `docs/verification.md` passes cleanly.
 
-## C5 — La sesión se cerró bien
+## C5 — Session Closed Cleanly
 
-- [ ] No hay archivos sin trackear sospechosos (`*.tmp`, artefactos temporales fuera de lugar).
-- [ ] `progress/history.md` tiene una entrada por la última sesión cerrada.
-- [ ] La última feature trabajada está reflejada en su estado correcto en `feature_list.json`.
+- [ ] No suspicious untracked files (`*.tmp`, temporary artifacts, or unignored secrets).
+- [ ] `progress/history.md` contains an entry for the last closed session.
+- [ ] The last worked feature reflects its accurate status in `feature_list.json`.
+- [ ] Once closed after human sign-off, commits and PR URL are recorded in `progress/pr_<name>.md`.
 
 ## C6 — Spec Driven Development
 
-- [ ] Toda feature con `"sdd": true` en estado `spec_ready`, `in_progress`
-      o `done` tiene su carpeta `specs/<name>/` con los 3 archivos:
-      `requirements.md`, `design.md`, `tasks.md`.
-- [ ] `requirements.md` usa EARS estricto (ver `docs/specs.md`).
-- [ ] Toda feature `done` con `"sdd": true` tiene todas sus tasks marcadas
-      `[x]` en `tasks.md`.
-- [ ] Cada `R<n>` de `requirements.md` está cubierto por al menos un test
-      concreto en `apps/*` o `packages/*`.
+- [ ] Every `"sdd": true` feature in `spec_ready`, `in_progress`, or `done` status
+      has its `specs/<name>/` folder containing all three English spec files:
+      `requirements.md`, `design.md`, and `tasks.md`.
+- [ ] `requirements.md` uses strict English EARS notation (`SHALL` / `SHALL NOT`, see `docs/specs.md`).
+- [ ] Every `done` feature with `"sdd": true` has all tasks checked `[x]` in `tasks.md`
+      (or an explicit documented deviation in `progress/impl_<name>.md`).
+- [ ] Every `R<n>` in `requirements.md` is covered by at least one concrete automated test
+      in the project test suite.
 
 ---
 
-**Cómo usar este archivo:** un agente revisor (`.agents/agents/reviewer.md`)
-recorre cada checkbox, marca `[x]` o `[ ]` en su informe `progress/review_<name>.md`, y rechaza el cierre de sesión si quedan boxes vacíos en C1-C6.
+**How to use this file:** the `reviewer` agent evaluates every checkbox,
+marks `[x]` or `[ ]` in `progress/review_<name>.md`, and rejects session closeout
+if any criterion in C1–C6 fails.

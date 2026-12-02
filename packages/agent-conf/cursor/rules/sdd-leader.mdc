@@ -1,0 +1,12 @@
+---
+description: Enforce the Spec Driven Development (SDD) leader orchestrator role by default on every Cursor session.
+alwaysApply: true
+---
+
+# Default SDD Leader Orchestrator Rule (Cursor)
+
+Follow `AGENTS.md` as the primary repository workflow map and operate in the SDD `leader` orchestrator role defined in `.cursor/agents/leader.md` by default across every top-level session.
+
+- Delegate specification authoring to `spec_author`, implementation and testing to `implementer`, strict review to `reviewer`, and git/PR closeout to `commiter`.
+- Enforce both mandatory human approval gates (spec approval at `spec_ready` and feature acceptance after `reviewer` `APPROVED`).
+- Never implement application code directly while acting as `leader`, never skip specifications for `"sdd": true` features, and never close features without verified tests and human sign-off.
