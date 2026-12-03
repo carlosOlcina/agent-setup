@@ -6,7 +6,20 @@ export const SDD_AGENTS = [
   "commiter",
 ] as const;
 
-export const AGENT_PLATFORMS = ["agents", "claude", "codex"] as const;
+export const AGENT_PLATFORMS = [
+  "agents",
+  "claude",
+  "codex",
+  "gemini",
+  "opencode",
+  "dsh",
+  "junie",
+  "cursor",
+  "github",
+] as const;
+
+type SddAgentKey = (typeof SDD_AGENTS)[number];
+type AgentPlatformKey = (typeof AGENT_PLATFORMS)[number];
 
 export const VALID_FEATURE_STATUSES = [
   "pending",
@@ -45,11 +58,11 @@ export const VALIDATION_RULE_CODES = [
   "SPEC_INVALID_TASKS",
   "SPEC_ORPHAN_REQUIREMENT",
   "SPEC_UNCHECKED_DONE_TASK",
+  "AGENT_DEFAULT_MISCONFIGURED",
 ] as const;
 
 export const BASE_HARNESS_FILES = [
   "AGENTS.md",
-  "CLAUDE.md",
   "CHECKPOINTS.md",
   "docs/architecture.md",
   "docs/conventions.md",
@@ -61,6 +74,31 @@ export const BASE_HARNESS_FILES = [
   "specs/README.md",
 ] as const;
 
+export const PLATFORM_ENTRY_FILES: Readonly<
+  Partial<Record<AgentPlatformKey, string>>
+> = {
+  claude: "CLAUDE.md",
+  gemini: "GEMINI.md",
+};
+
+export const DSH_PRESET_ID_BY_AGENT: Readonly<Record<SddAgentKey, string>> = {
+  leader: "leader",
+  spec_author: "spec-author",
+  implementer: "implementer",
+  reviewer: "reviewer",
+  commiter: "commiter",
+};
+
+export const DSH_PRESET_ID_REGEX = /^[a-z0-9-]+$/;
+
+export const OPENCODE_DEPRECATED_V1_KEYS = [
+  "tools",
+  "permission",
+  "maxSteps",
+  "disable",
+  "prompt",
+] as const;
+
 export const ADAPTER_FILES = [
   "docs/architecture.md",
   "docs/conventions.md",
@@ -70,7 +108,6 @@ export const ADAPTER_FILES = [
 
 export const CANONICAL_CORE_FILES = [
   "AGENTS.md",
-  "CLAUDE.md",
   "CHECKPOINTS.md",
   "docs/specs.md",
   "specs/README.md",
@@ -78,7 +115,6 @@ export const CANONICAL_CORE_FILES = [
 
 export const CORE_NO_SKILL_FILES = [
   "AGENTS.md",
-  "CLAUDE.md",
   "CHECKPOINTS.md",
   "docs/specs.md",
 ] as const;
@@ -87,6 +123,12 @@ export const TEMPLATE_FORBIDDEN_DOT_DIRS = [
   ".agents",
   ".claude",
   ".codex",
+  ".gemini",
+  ".opencode",
+  ".dsh",
+  ".junie",
+  ".cursor",
+  ".github",
 ] as const;
 
 export const FORBIDDEN_CLI_SUBCOMMANDS = [
@@ -123,14 +165,18 @@ export const STACK_COUPLED_PATTERNS: readonly NamedPattern[] = [
 export const FORBIDDEN_AGENT_REFERENCE_PATTERNS: readonly NamedPattern[] = [
   { label: "SKILL.md", pattern: /SKILL\.md/i },
   {
-    label: ".agents/skills",
-    pattern: /(?:^|[^a-z0-9_])\.?agents[/\\]skills\b/i,
+    label: "<platform>/skills",
+    pattern:
+      /(?:^|[^a-z0-9_])\.?(?:agents|claude|codex|gemini|opencode|dsh|junie|cursor|github)[/\\]skills\b/i,
   },
   {
-    label: ".claude/skills",
-    pattern: /(?:^|[^a-z0-9_])\.?claude[/\\]skills\b/i,
+    label: "@deepseek-ai/dsh-skill-filesystem",
+    pattern: /@deepseek-ai\/dsh-skill-filesystem\b/i,
   },
-  { label: ".codex/skills", pattern: /(?:^|[^a-z0-9_])\.?codex[/\\]skills\b/i },
+  {
+    label: "@deepseek-ai/dsh-tool-skill",
+    pattern: /@deepseek-ai\/dsh-tool-skill\b/i,
+  },
   {
     label: "cargar skills",
     pattern: /\bcarg(?:a|ar)\b[^\n]{0,30}\bskills\b/i,
@@ -163,12 +209,14 @@ export const REQUIRED_OUTPUT_CONTRACTS = {
   commiter: ["pr -> progress/pr_<name>.md", "blocked -> progress/pr_<name>.md"],
 } as const;
 
-export const LEADER_CLAUDE_SUBAGENTS = [
+export const LEADER_SPECIALIST_AGENTS = [
   "spec_author",
   "implementer",
   "reviewer",
   "commiter",
 ] as const;
+
+export const LEADER_CLAUDE_SUBAGENTS = LEADER_SPECIALIST_AGENTS;
 
 export const NON_ENGLISH_DIACRITICS_REGEX = /[¡¿áéíóúñüÁÉÍÓÚÑÜ]/;
 

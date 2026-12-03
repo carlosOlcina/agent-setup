@@ -6,8 +6,9 @@
 
 ## C1 — The Harness Is Complete
 
-- [ ] Base harness files exist: `AGENTS.md`, `CLAUDE.md`, `feature_list.json`,
-      `progress/current.md`, `progress/history.md`.
+- [ ] Base harness files exist: `AGENTS.md`, `feature_list.json`,
+      `progress/current.md`, `progress/history.md`, plus active platform
+      entry files (`CLAUDE.md`, `GEMINI.md`) and configured platform directories.
 - [ ] All four core docs exist: `docs/architecture.md`, `docs/conventions.md`,
       `docs/specs.md`, `docs/verification.md`.
 - [ ] Static-analysis and lint commands configured in `docs/verification.md` pass with zero errors.

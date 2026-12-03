@@ -2,7 +2,7 @@
 name: commiter
 description: Git and Conventional Commits specialist. Creates feat/<name> branches, organizes changes into atomic commits, pushes, and opens GitHub pull requests. Never modifies application code.
 model: inherit
-mainAgent: true
+mainAgent: false
 subagent: true
 tools:
   - view_file
@@ -47,7 +47,7 @@ Formatting rules:
 - Keep the subject line at or under ~72 characters.
 - For breaking changes: append `!` after type/scope (`feat(api)!: ...`) and/or include a `BREAKING CHANGE: <explanation>` footer.
 - Scope is optional and recommended when it clarifies location (e.g., `feat(auth): ...`, `docs(harness): ...`).
-- Body explains *what* and *why*, not *how*.
+- Body explains _what_ and _why_, not _how_.
 - Reference issues/tickets in the footer when applicable (`Refs: #123`, `Closes: #123`).
 
 ## Process

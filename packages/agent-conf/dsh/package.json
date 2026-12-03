@@ -1,0 +1,11 @@
+{
+  "name": "sdd-agent-conf-dsh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spec Driven Development (SDD) five-agent DeepSeek Harness bundle overriding the default preset to leader.",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

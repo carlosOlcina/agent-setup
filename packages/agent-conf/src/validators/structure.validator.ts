@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  AGENT_PLATFORMS,
   BASE_HARNESS_FILES,
   CANONICAL_CORE_FILES,
   STACK_COUPLED_PATTERNS,
@@ -11,12 +12,22 @@ import {
   normalizeLineEndings,
   type NonEnglishScanOptions,
 } from "../parsers/markdown.js";
-import type { ValidationIssue, ValidationMode } from "../types.js";
+import type {
+  AgentPlatform,
+  ValidationIssue,
+  ValidationMode,
+} from "../types.js";
+import {
+  getActivePlatformEntryFiles,
+  PLATFORM_REGISTRY,
+} from "./platform-registry.js";
 
 export interface ValidationContext {
   readonly rootDir: string;
   readonly mode: ValidationMode;
   readonly canonicalTemplateRoot?: string;
+  readonly requestedPlatforms?: readonly AgentPlatform[];
+  readonly activePlatforms: readonly AgentPlatform[];
   readonly issues: ValidationIssue[];
   readonly checkedFiles: Set<string>;
 }
@@ -214,40 +225,51 @@ export function validateStructure(ctx: ValidationContext): boolean {
     }
   }
 
-  const requiredDirs =
-    ctx.mode === "template"
-      ? ["agents/agents", "claude/agents", "codex/agents"]
-      : [".agents/agents", ".claude/agents", ".codex/agents"];
-
-  for (const relativeDir of requiredDirs) {
-    if (!isExistingDirectory(path.join(ctx.rootDir, relativeDir))) {
-      ctx.issues.push({
-        code: "HARNESS_MISSING_PATH",
-        severity: "error",
-        message: `Required agent platform directory is missing: "${relativeDir}".`,
-        filePath: relativeDir,
-      });
-    }
-  }
-
-  const codexConfigRel =
-    ctx.mode === "template" ? "codex/config.toml" : ".codex/config.toml";
-  const codexConfig = readProjectFile(ctx, codexConfigRel);
-  if (!codexConfig.exists) {
+  if (ctx.mode === "project" && ctx.activePlatforms.length === 0) {
     ctx.issues.push({
       code: "HARNESS_MISSING_PATH",
       severity: "error",
-      message: `Required Codex configuration file is missing: "${codexConfigRel}".`,
-      filePath: codexConfigRel,
-    });
-  } else if (codexConfig.content.trim().length === 0) {
-    ctx.issues.push({
-      code: "HARNESS_EMPTY_FILE",
-      severity: "error",
-      message: `Required Codex configuration file is empty: "${codexConfigRel}".`,
-      filePath: codexConfigRel,
+      message:
+        "No supported agent platform directories were detected in project root. Expected at least one of: .agents, .claude, .codex, .gemini, .opencode, .dsh, .junie, .cursor, or .github (with copilot-instructions.md or agents/).",
+      filePath: ".",
     });
   }
+
+  for (const platform of ctx.activePlatforms) {
+    const descriptor = PLATFORM_REGISTRY[platform];
+
+    for (const relativeDir of descriptor.getRequiredDirs(ctx.mode)) {
+      if (!isExistingDirectory(path.join(ctx.rootDir, relativeDir))) {
+        ctx.issues.push({
+          code: "HARNESS_MISSING_PATH",
+          severity: "error",
+          message: `Required agent platform directory is missing: "${relativeDir}".`,
+          filePath: relativeDir,
+        });
+      }
+    }
+
+    for (const relativeFile of descriptor.getRequiredFiles(ctx.mode)) {
+      const file = readProjectFile(ctx, relativeFile);
+      if (!file.exists) {
+        ctx.issues.push({
+          code: "HARNESS_MISSING_PATH",
+          severity: "error",
+          message: `Required platform configuration file is missing: "${relativeFile}".`,
+          filePath: relativeFile,
+        });
+      } else if (file.content.trim().length === 0) {
+        ctx.issues.push({
+          code: "HARNESS_EMPTY_FILE",
+          severity: "error",
+          message: `Required platform configuration file is empty: "${relativeFile}".`,
+          filePath: relativeFile,
+        });
+      }
+    }
+  }
+
+  const activeEntryFiles = getActivePlatformEntryFiles(ctx.activePlatforms);
 
   if (ctx.mode === "template") {
     for (const dotDir of TEMPLATE_FORBIDDEN_DOT_DIRS) {
@@ -274,10 +296,10 @@ export function validateStructure(ctx: ValidationContext): boolean {
 
     const templateFilesToScan = new Set<string>([
       ...BASE_HARNESS_FILES,
-      "codex/config.toml",
-      ...collectFilesInDirectory(ctx.rootDir, "agents"),
-      ...collectFilesInDirectory(ctx.rootDir, "claude"),
-      ...collectFilesInDirectory(ctx.rootDir, "codex"),
+      ...activeEntryFiles,
+      ...AGENT_PLATFORMS.flatMap((platform) =>
+        collectFilesInDirectory(ctx.rootDir, platform),
+      ),
     ]);
 
     for (const relativePath of templateFilesToScan) {
@@ -287,8 +309,8 @@ export function validateStructure(ctx: ValidationContext): boolean {
       }
     }
 
-    const templateNonAgentFiles = [...BASE_HARNESS_FILES, "codex/config.toml"];
-    for (const relativePath of templateNonAgentFiles) {
+    const templateCoreFiles = [...BASE_HARNESS_FILES, ...activeEntryFiles];
+    for (const relativePath of templateCoreFiles) {
       const file = readProjectFile(ctx, relativePath);
       if (file.exists) {
         scanNonEnglishContent(ctx, relativePath, file.content, {
@@ -297,7 +319,8 @@ export function validateStructure(ctx: ValidationContext): boolean {
       }
     }
   } else {
-    for (const coreFile of CANONICAL_CORE_FILES) {
+    const projectCoreFiles = [...CANONICAL_CORE_FILES, ...activeEntryFiles];
+    for (const coreFile of projectCoreFiles) {
       const file = readProjectFile(ctx, coreFile);
       if (file.exists) {
         scanNonEnglishContent(ctx, coreFile, file.content, {

@@ -1,7 +1,9 @@
 import { normalizeLineEndings } from "./markdown.js";
 
 export type FrontmatterScalar = string | boolean | number;
-export type FrontmatterValue = FrontmatterScalar | readonly string[];
+export type FrontmatterObject = Readonly<Record<string, FrontmatterScalar>>;
+export type FrontmatterValue =
+  FrontmatterScalar | readonly string[] | readonly FrontmatterObject[];
 
 export interface FrontmatterParseError {
   readonly message: string;
@@ -31,7 +33,7 @@ function parseQuotedString(
   raw: string,
   quote: "'" | '"',
   lineNumber: number,
-): { ok: true; value: string } | FrontmatterParseFailure {
+): { readonly ok: true; readonly value: string } | FrontmatterParseFailure {
   if (raw.length < 2 || !raw.endsWith(quote)) {
     return {
       ok: false,
@@ -89,10 +91,210 @@ function parseQuotedString(
   return { ok: true, value: result };
 }
 
+function parseStrictScalar(
+  raw: string,
+  lineNumber: number,
+):
+  | { readonly ok: true; readonly value: FrontmatterScalar }
+  | FrontmatterParseFailure {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return {
+      ok: false,
+      error: {
+        message: "Missing YAML scalar value.",
+        line: lineNumber,
+      },
+    };
+  }
+  if (trimmed.startsWith('"')) {
+    return parseQuotedString(trimmed, '"', lineNumber);
+  }
+  if (trimmed.startsWith("'")) {
+    return parseQuotedString(trimmed, "'", lineNumber);
+  }
+  if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+    return {
+      ok: false,
+      error: {
+        message:
+          "Nested collections are not permitted in frontmatter object fields.",
+        line: lineNumber,
+      },
+    };
+  }
+  if (trimmed === "true") {
+    return { ok: true, value: true };
+  }
+  if (trimmed === "false") {
+    return { ok: true, value: false };
+  }
+  if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) {
+    return { ok: true, value: Number(trimmed) };
+  }
+  return { ok: true, value: trimmed };
+}
+
+function splitTopLevelCommas(
+  inner: string,
+  lineNumber: number,
+):
+  | { readonly ok: true; readonly parts: readonly string[] }
+  | FrontmatterParseFailure {
+  const parts: string[] = [];
+  let current = "";
+  let inSingle = false;
+  let inDouble = false;
+  let escaped = false;
+  let braceDepth = 0;
+  let bracketDepth = 0;
+
+  for (let index = 0; index < inner.length; index += 1) {
+    const char = inner[index];
+    if (escaped) {
+      current += char ?? "";
+      escaped = false;
+      continue;
+    }
+    if (inDouble && char === "\\") {
+      current += char;
+      escaped = true;
+      continue;
+    }
+    if (!inSingle && char === '"') {
+      inDouble = !inDouble;
+      current += char;
+      continue;
+    }
+    if (!inDouble && char === "'") {
+      inSingle = !inSingle;
+      current += char;
+      continue;
+    }
+    if (!inSingle && !inDouble) {
+      if (char === "{") {
+        braceDepth += 1;
+      } else if (char === "}") {
+        braceDepth -= 1;
+      } else if (char === "[") {
+        bracketDepth += 1;
+      } else if (char === "]") {
+        bracketDepth -= 1;
+      } else if (char === "," && braceDepth === 0 && bracketDepth === 0) {
+        parts.push(current.trim());
+        current = "";
+        continue;
+      }
+    }
+    current += char ?? "";
+  }
+
+  if (inSingle || inDouble || braceDepth !== 0 || bracketDepth !== 0) {
+    return {
+      ok: false,
+      error: {
+        message: "Unterminated quote or flow delimiter in YAML frontmatter.",
+        line: lineNumber,
+      },
+    };
+  }
+
+  parts.push(current.trim());
+  return { ok: true, parts };
+}
+
+function parseInlineObject(
+  raw: string,
+  lineNumber: number,
+):
+  | { readonly ok: true; readonly value: FrontmatterObject }
+  | FrontmatterParseFailure {
+  if (!raw.startsWith("{") || !raw.endsWith("}")) {
+    return {
+      ok: false,
+      error: {
+        message: "Unterminated inline YAML object.",
+        line: lineNumber,
+      },
+    };
+  }
+
+  const inner = raw.slice(1, -1).trim();
+  if (inner.length === 0) {
+    return { ok: true, value: {} };
+  }
+
+  const split = splitTopLevelCommas(inner, lineNumber);
+  if (!split.ok) {
+    return split;
+  }
+
+  const obj: Record<string, FrontmatterScalar> = {};
+  for (const entry of split.parts) {
+    if (entry.length === 0) {
+      return {
+        ok: false,
+        error: {
+          message: "Empty entry in inline YAML object.",
+          line: lineNumber,
+        },
+      };
+    }
+
+    const colonIndex = entry.indexOf(":");
+    if (colonIndex <= 0) {
+      return {
+        ok: false,
+        error: {
+          message: `Invalid key-value pair "${entry}" in inline YAML object.`,
+          line: lineNumber,
+        },
+      };
+    }
+
+    const key = entry.slice(0, colonIndex).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) {
+      return {
+        ok: false,
+        error: {
+          message: `Invalid YAML object key "${key}".`,
+          line: lineNumber,
+        },
+      };
+    }
+
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      return {
+        ok: false,
+        error: {
+          message: `Duplicate YAML object key "${key}".`,
+          line: lineNumber,
+        },
+      };
+    }
+
+    const parsedValue = parseStrictScalar(
+      entry.slice(colonIndex + 1),
+      lineNumber,
+    );
+    if (!parsedValue.ok) {
+      return parsedValue;
+    }
+    obj[key] = parsedValue.value;
+  }
+
+  return { ok: true, value: obj };
+}
+
 function parseInlineArray(
   raw: string,
   lineNumber: number,
-): { ok: true; value: readonly string[] } | FrontmatterParseFailure {
+):
+  | {
+      readonly ok: true;
+      readonly value: readonly string[] | readonly FrontmatterObject[];
+    }
+  | FrontmatterParseFailure {
   if (!raw.endsWith("]")) {
     return {
       ok: false,
@@ -108,10 +310,37 @@ function parseInlineArray(
     return { ok: true, value: [] };
   }
 
+  const split = splitTopLevelCommas(inner, lineNumber);
+  if (!split.ok) {
+    return split;
+  }
+
+  const hasObjectItem = split.parts.some((part) => part.startsWith("{"));
+  if (hasObjectItem) {
+    const objects: FrontmatterObject[] = [];
+    for (const part of split.parts) {
+      if (!part.startsWith("{")) {
+        return {
+          ok: false,
+          error: {
+            message:
+              "Cannot mix scalar and object elements in inline YAML array.",
+            line: lineNumber,
+          },
+        };
+      }
+      const parsedObj = parseInlineObject(part, lineNumber);
+      if (!parsedObj.ok) {
+        return parsedObj;
+      }
+      objects.push(parsedObj.value);
+    }
+    return { ok: true, value: objects };
+  }
+
   const items: string[] = [];
-  for (const part of inner.split(",")) {
-    const trimmed = part.trim();
-    if (trimmed.length === 0) {
+  for (const part of split.parts) {
+    if (part.length === 0) {
       return {
         ok: false,
         error: {
@@ -120,28 +349,26 @@ function parseInlineArray(
         },
       };
     }
-    if (trimmed.startsWith('"') || trimmed.startsWith("'")) {
-      const parsed = parseQuotedString(
-        trimmed,
-        trimmed[0] as '"' | "'",
-        lineNumber,
-      );
+    if (part.startsWith('"') || part.startsWith("'")) {
+      const parsed = parseQuotedString(part, part[0] as '"' | "'", lineNumber);
       if (!parsed.ok) {
         return parsed;
       }
       items.push(parsed.value);
     } else {
-      items.push(trimmed);
+      items.push(part);
     }
   }
 
   return { ok: true, value: items };
 }
 
-function parseScalarValue(
+function parseScalarOrInlineValue(
   raw: string,
   lineNumber: number,
-): { ok: true; value: FrontmatterValue } | FrontmatterParseFailure {
+):
+  | { readonly ok: true; readonly value: FrontmatterValue }
+  | FrontmatterParseFailure {
   const trimmed = raw.trim();
   if (trimmed.startsWith('"')) {
     return parseQuotedString(trimmed, '"', lineNumber);
@@ -162,6 +389,19 @@ function parseScalarValue(
     return { ok: true, value: Number(trimmed) };
   }
   return { ok: true, value: trimmed };
+}
+
+function matchObjectFieldLine(
+  trimmed: string,
+): { readonly key: string; readonly rawValue: string } | null {
+  const match = /^([A-Za-z_][A-Za-z0-9_-]*)\s*:(?:\s+(.*)|$)/.exec(trimmed);
+  if (match?.[1] === undefined) {
+    return null;
+  }
+  return {
+    key: match[1],
+    rawValue: (match[2] ?? "").trim(),
+  };
 }
 
 export function parseYamlFrontmatter(content: string): FrontmatterParseResult {
@@ -198,7 +438,12 @@ export function parseYamlFrontmatter(content: string): FrontmatterParseResult {
 
   const data: Record<string, FrontmatterValue> = {};
   let activeListKey: string | null = null;
-  let activeList: string[] | null = null;
+  let activeListKind: "unknown" | "string" | "object" = "unknown";
+  let activeStringList: string[] | null = null;
+  let activeObjectList: Record<string, FrontmatterScalar>[] | null = null;
+  let activeObject: Record<string, FrontmatterScalar> | null = null;
+  let activeObjectIndent = -1;
+  let activeListDashIndent = -1;
 
   for (let index = 1; index < closingLineIndex; index += 1) {
     const lineNumber = index + 1;
@@ -219,9 +464,9 @@ export function parseYamlFrontmatter(content: string): FrontmatterParseResult {
       continue;
     }
 
-    const listMatch = /^\s+-\s+(.+)$/.exec(rawLine);
+    const listMatch = /^(\s+)-(\s+)(.+)$/.exec(rawLine);
     if (listMatch !== null) {
-      if (activeListKey === null || activeList === null) {
+      if (activeListKey === null) {
         return {
           ok: false,
           error: {
@@ -230,8 +475,94 @@ export function parseYamlFrontmatter(content: string): FrontmatterParseResult {
           },
         };
       }
-      const rawItem = listMatch[1]?.trim() ?? "";
-      const parsedItem = parseScalarValue(rawItem, lineNumber);
+
+      const dashIndent = (listMatch[1] ?? "").length;
+      const spacesAfterDash = (listMatch[2] ?? "").length;
+      if (activeListDashIndent === -1) {
+        activeListDashIndent = dashIndent;
+      } else if (dashIndent !== activeListDashIndent) {
+        return {
+          ok: false,
+          error: {
+            message: "Inconsistent indentation in YAML frontmatter list.",
+            line: lineNumber,
+          },
+        };
+      }
+
+      const rawItem = (listMatch[3] ?? "").trim();
+
+      if (rawItem.startsWith("{")) {
+        if (activeListKind === "string") {
+          return {
+            ok: false,
+            error: {
+              message:
+                "Cannot mix scalar and object items in YAML frontmatter list.",
+              line: lineNumber,
+            },
+          };
+        }
+        const parsedObj = parseInlineObject(rawItem, lineNumber);
+        if (!parsedObj.ok) {
+          return parsedObj;
+        }
+        if (activeObjectList === null) {
+          activeObjectList = [];
+          data[activeListKey] = activeObjectList;
+        }
+        activeListKind = "object";
+        activeObjectList.push({ ...parsedObj.value });
+        activeObject = null;
+        activeObjectIndent = -1;
+        continue;
+      }
+
+      const fieldMatch = matchObjectFieldLine(rawItem);
+      if (fieldMatch !== null) {
+        if (activeListKind === "string") {
+          return {
+            ok: false,
+            error: {
+              message:
+                "Cannot mix scalar and object items in YAML frontmatter list.",
+              line: lineNumber,
+            },
+          };
+        }
+        const parsedFieldVal = parseStrictScalar(
+          fieldMatch.rawValue,
+          lineNumber,
+        );
+        if (!parsedFieldVal.ok) {
+          return parsedFieldVal;
+        }
+        if (activeObjectList === null) {
+          activeObjectList = [];
+          data[activeListKey] = activeObjectList;
+        }
+        activeListKind = "object";
+        const newObj: Record<string, FrontmatterScalar> = {
+          [fieldMatch.key]: parsedFieldVal.value,
+        };
+        activeObjectList.push(newObj);
+        activeObject = newObj;
+        activeObjectIndent = dashIndent + 1 + spacesAfterDash;
+        continue;
+      }
+
+      if (activeListKind === "object") {
+        return {
+          ok: false,
+          error: {
+            message:
+              "Cannot mix object and scalar items in YAML frontmatter list.",
+            line: lineNumber,
+          },
+        };
+      }
+
+      const parsedItem = parseScalarOrInlineValue(rawItem, lineNumber);
       if (!parsedItem.ok) {
         return parsedItem;
       }
@@ -244,14 +575,54 @@ export function parseYamlFrontmatter(content: string): FrontmatterParseResult {
           },
         };
       }
-      activeList.push(String(parsedItem.value));
+      if (activeStringList === null) {
+        activeStringList = [];
+        data[activeListKey] = activeStringList;
+      }
+      activeListKind = "string";
+      activeStringList.push(String(parsedItem.value));
+      activeObject = null;
+      activeObjectIndent = -1;
       continue;
     }
 
-    activeListKey = null;
-    activeList = null;
+    const leadingSpacesMatch = /^(\s+)/.exec(rawLine);
+    if (leadingSpacesMatch !== null) {
+      const indent = (leadingSpacesMatch[1] ?? "").length;
+      if (activeObject !== null && indent === activeObjectIndent) {
+        const fieldMatch = matchObjectFieldLine(trimmed);
+        if (fieldMatch === null) {
+          return {
+            ok: false,
+            error: {
+              message:
+                "Invalid YAML object field inside list item; expected 'key: value'.",
+              line: lineNumber,
+            },
+          };
+        }
+        if (
+          Object.prototype.hasOwnProperty.call(activeObject, fieldMatch.key)
+        ) {
+          return {
+            ok: false,
+            error: {
+              message: `Duplicate YAML object field "${fieldMatch.key}".`,
+              line: lineNumber,
+            },
+          };
+        }
+        const parsedFieldVal = parseStrictScalar(
+          fieldMatch.rawValue,
+          lineNumber,
+        );
+        if (!parsedFieldVal.ok) {
+          return parsedFieldVal;
+        }
+        activeObject[fieldMatch.key] = parsedFieldVal.value;
+        continue;
+      }
 
-    if (/^\s+/.test(rawLine)) {
       return {
         ok: false,
         error: {
@@ -260,6 +631,14 @@ export function parseYamlFrontmatter(content: string): FrontmatterParseResult {
         },
       };
     }
+
+    activeListKey = null;
+    activeListKind = "unknown";
+    activeStringList = null;
+    activeObjectList = null;
+    activeObject = null;
+    activeObjectIndent = -1;
+    activeListDashIndent = -1;
 
     const colonIndex = rawLine.indexOf(":");
     if (colonIndex <= 0) {
@@ -295,14 +674,19 @@ export function parseYamlFrontmatter(content: string): FrontmatterParseResult {
 
     const rawValue = rawLine.slice(colonIndex + 1).trim();
     if (rawValue.length === 0) {
-      const items: string[] = [];
-      data[key] = items;
+      const placeholderList: string[] = [];
+      data[key] = placeholderList;
       activeListKey = key;
-      activeList = items;
+      activeListKind = "unknown";
+      activeStringList = placeholderList;
+      activeObjectList = null;
+      activeObject = null;
+      activeObjectIndent = -1;
+      activeListDashIndent = -1;
       continue;
     }
 
-    const parsedValue = parseScalarValue(rawValue, lineNumber);
+    const parsedValue = parseScalarOrInlineValue(rawValue, lineNumber);
     if (!parsedValue.ok) {
       return parsedValue;
     }
