@@ -154,8 +154,17 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
       assert.equal(typeof testPrompt?.validateError, "string");
 
       assert.equal(recorded.selectPrompts.length, 1);
+      assert.equal(recorded.selectPrompts[0]?.initialValue, "merge");
+      assert.deepEqual(
+        recorded.selectPrompts[0]?.options.map((option) => option.value),
+        ["merge", "skip", "overwrite"],
+      );
       assert.match(
-        recorded.selectPrompts[0]?.options[1]?.hint ?? "",
+        recorded.selectPrompts[0]?.options[0]?.hint ?? "",
+        /turborepo-agent-rules/,
+      );
+      assert.match(
+        recorded.selectPrompts[0]?.options[2]?.hint ?? "",
         /turborepo-agent-rules/,
       );
 
@@ -186,6 +195,115 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
       assert.equal(
         fs.existsSync(path.join(targetDir, ".cursor/rules/sdd-leader.mdc")),
         true,
+      );
+    } finally {
+      removeTempDir(targetDir);
+    }
+  });
+
+  it("defaults interactive conflict resolution to merge when existing configs and root .claude.json are present (R4, R5, R7, R8, R11)", async () => {
+    const targetDir = createTempDir("olcina-tui-merge-default-");
+    try {
+      writeFixtureFile(
+        targetDir,
+        "package.json",
+        JSON.stringify({
+          name: "tui-merge-demo",
+          scripts: {
+            lint: "eslint .",
+            typecheck: "tsc --noEmit",
+            test: "node --test",
+            build: "tsc",
+          },
+          devDependencies: { typescript: "^5.8.0" },
+        }),
+      );
+      writeFixtureFile(
+        targetDir,
+        "AGENTS.md",
+        [
+          "<!-- BEGIN:turborepo-agent-rules -->",
+          "Turbo rules preserved during merge.",
+          "<!-- END:turborepo-agent-rules -->",
+          "",
+          "# Client Repo Notes",
+          "",
+          "Keep local conventions intact.",
+        ].join("\n"),
+      );
+      writeFixtureFile(
+        targetDir,
+        ".claude/settings.json",
+        JSON.stringify({
+          model: "claude-sonnet-4-5",
+          env: { TEAM_FLAG: "1" },
+          permissions: { allow: ["Read"] },
+        }),
+      );
+      const rawClaudeJson =
+        '{\n  "mcpServers": { "local": { "command": "node" } }\n}\n';
+      writeFixtureFile(targetDir, ".claude.json", rawClaudeJson);
+
+      const { adapter, recorded } = createScriptedPromptAdapter({
+        textAnswers: [
+          targetDir,
+          "tui-merge-demo",
+          "Interactive merge demo",
+          "Modular TypeScript service preserving client settings.",
+          "pnpm lint",
+          "pnpm check-types",
+          "pnpm test",
+          "pnpm build",
+          "TypeScript / Node.js",
+          "pnpm format",
+          "Strict TS",
+          "kebab-case",
+          "*.test.ts",
+          "Explicit typed errors.",
+        ],
+        multiselectAnswers: [["claude"]],
+        confirmAnswers: [false],
+      });
+
+      const outcome = await runCli(["init"], {
+        cwd: targetDir,
+        isTTY: true,
+        color: false,
+        promptAdapter: adapter,
+      });
+
+      assert.equal(outcome.exitCode, 0);
+      assert.equal(recorded.selectPrompts.length, 1);
+      assert.equal(recorded.selectPrompts[0]?.initialValue, "merge");
+      assert.deepEqual(
+        recorded.selectPrompts[0]?.options.map((opt) => opt.value),
+        ["merge", "skip", "overwrite"],
+      );
+      const noteMsg = recorded.notes[0]?.message ?? "";
+      assert.match(noteMsg, /\[merge\] AGENTS\.md/);
+      assert.match(noteMsg, /\[merge\] \.claude\/settings\.json/);
+      assert.match(noteMsg, /\b\d+ merge\b/);
+
+      assert.equal(readFixtureFile(targetDir, ".claude.json"), rawClaudeJson);
+      const mergedAgents = readFixtureFile(targetDir, "AGENTS.md");
+      assert.match(mergedAgents, /<!-- BEGIN:turborepo-agent-rules -->/);
+      assert.match(mergedAgents, /Keep local conventions intact\./);
+      assert.match(mergedAgents, /# Harness Engineering/);
+
+      const mergedClaude = JSON.parse(
+        readFixtureFile(targetDir, ".claude/settings.json"),
+      ) as {
+        agent: string;
+        model: string;
+        env: Record<string, string>;
+        permissions: { allow: string[]; deny: string[] };
+      };
+      assert.equal(mergedClaude.agent, "leader");
+      assert.equal(mergedClaude.model, "claude-sonnet-4-5");
+      assert.equal(mergedClaude.env.TEAM_FLAG, "1");
+      assert.deepEqual(mergedClaude.permissions.allow, ["Read"]);
+      assert.ok(
+        mergedClaude.permissions.deny.includes("Bash(git push --force*)"),
       );
     } finally {
       removeTempDir(targetDir);

@@ -37,6 +37,7 @@ const EXPECTED_INTERFACE_FILES = [
   "platforms.interface.ts",
   "adapter.interface.ts",
   "harness.interface.ts",
+  "merge.interface.ts",
   "validation.interface.ts",
   "tui.interface.ts",
   "cli.interface.ts",
@@ -85,6 +86,7 @@ const EXPECTED_ERROR_FILES = [
   "index.ts",
   "cli-usage.error.ts",
   "cli-cancelled.error.ts",
+  "config-conflict.error.ts",
   "template-resolution.error.ts",
   "harness-validation.error.ts",
 ] as const;
@@ -92,6 +94,7 @@ const EXPECTED_ERROR_FILES = [
 const EXPECTED_ERROR_EXPORTS = [
   "CliUsageError",
   "CliCancelledError",
+  "ConfigConflictError",
   "TemplateResolutionError",
   "HarnessValidationError",
 ] as const;
@@ -99,7 +102,19 @@ const EXPECTED_ERROR_EXPORTS = [
 const EXPECTED_DECOMPOSED_FILES = [
   "const/index.ts",
   "errors/index.ts",
+  "validator/bridge.ts",
+  "validator/parsers.ts",
   "core/fs.util.ts",
+  "core/plan-paths.util.ts",
+  "core/merge/agent-collision.util.ts",
+  "core/merge/dsh-cordis-rules.util.ts",
+  "core/merge/frontmatter-merge.util.ts",
+  "core/merge/json-merge.util.ts",
+  "core/merge/markdown-merge.util.ts",
+  "core/merge/toml-merge.util.ts",
+  "core/merge/yaml-merge.util.ts",
+  "core/merge/yaml-serialize.util.ts",
+  "core/merge/index.ts",
   "core/detect/manifests.ts",
   "core/detect/commands.ts",
   "core/detect/tree.ts",
@@ -376,6 +391,7 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
       "core/detect/manifests.ts",
       "core/detect/tree.ts",
       "core/detect/index.ts",
+      "core/plan-paths.util.ts",
       "core/planner.ts",
       "validator/bridge.ts",
     ];
@@ -477,6 +493,7 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
       "SDD_AGENTS",
       "CliUsageError",
       "CliCancelledError",
+      "ConfigConflictError",
       "TemplateResolutionError",
       "HarnessValidationError",
     ] as const) {
@@ -715,7 +732,10 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
         );
       }
 
-      if (errorFile === "harness-validation.error.ts") {
+      if (
+        errorFile === "harness-validation.error.ts" ||
+        errorFile === "config-conflict.error.ts"
+      ) {
         assert.deepEqual(specifiers, ["../interfaces/index.js"]);
       } else {
         assert.deepEqual(specifiers, []);
@@ -740,7 +760,13 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
     const errorConsumers = [
       "cli.ts",
       "cli/args.ts",
+      "core/plan-paths.util.ts",
       "core/planner.ts",
+      "core/merge/json-merge.util.ts",
+      "core/merge/toml-merge.util.ts",
+      "core/merge/yaml-merge.util.ts",
+      "core/merge/frontmatter-merge.util.ts",
+      "core/merge/agent-collision.util.ts",
       "core/placeholders/render.ts",
       "core/platforms/registry.ts",
       "ui/clack-adapter.ts",
@@ -841,11 +867,33 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
       "utf8",
     );
     assert.match(platformsIface, /export interface PlatformContentContext\b/);
+    assert.match(platformsIface, /export interface PlatformPreparedContent\b/);
+    assert.match(platformsIface, /export interface PlatformAuxiliaryContext\b/);
+    assert.match(
+      platformsIface,
+      /export interface PlatformAuxiliaryFilePlan\b/,
+    );
     assert.match(platformsIface, /export interface PlatformStrategy\b/);
+    assert.match(platformsIface, /\bmergeContent\b/);
+    assert.match(platformsIface, /\binspectAuxiliaryFiles\b/);
     assert.match(
       platformsIface,
       /export type PlatformInstallStrategyRegistry\s*=\s*ReadonlyMap<\s*AgentPlatform,\s*PlatformStrategy\s*>/,
     );
+
+    const mergeFiles = collectTypeScriptFiles(
+      path.join(SRC_ROOT, "core/merge"),
+    );
+    for (const filePath of mergeFiles) {
+      const sourceFile = getSourceFile(program, filePath);
+      for (const specifier of getRelativeModuleSpecifiers(sourceFile)) {
+        assert.doesNotMatch(
+          specifier,
+          /(?:const\/index\.js|core\/platforms)/,
+          `Merge module "${toPosixRel(filePath)}" must not import "${specifier}".`,
+        );
+      }
+    }
 
     const platformsFiles = collectTypeScriptFiles(
       path.join(SRC_ROOT, "core/platforms"),

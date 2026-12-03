@@ -10,6 +10,9 @@ import {
   CLI_BIN_NAMES,
   CliCancelledError,
   CliUsageError,
+  ConfigConflictError,
+  type ConfigConflictItem,
+  type ConfigConflictKind,
   createPlatformStrategyRegistry,
   detectProjectContext,
   extractManagedBlocks,
@@ -23,8 +26,11 @@ import {
   PLATFORM_ENTRY_FILES,
   PLATFORM_METADATA,
   PLATFORM_STRATEGIES,
+  type PlatformAuxiliaryContext,
+  type PlatformAuxiliaryFilePlan,
   type PlatformContentContext,
   type PlatformInstallStrategyRegistry,
+  type PlatformPreparedContent,
   type PlatformStrategy,
   type PlatformTemplateEntry,
   preserveManagedBlocks,
@@ -82,9 +88,35 @@ describe("typed programmatic API and emitted .d.ts isolation", () => {
       claudeStrategy.prepareContent(previewContext).preservesManagedBlocks,
       false,
     );
+    const mergedPreview: PlatformPreparedContent = claudeStrategy.mergeContent({
+      ...previewContext,
+      action: "merge",
+      existingContent: "@AGENTS.md\n\nCustom claude note\n",
+    });
+    assert.match(mergedPreview.content, /^@AGENTS\.md/);
+    assert.match(mergedPreview.content, /# CLAUDE\.md/);
+    assert.match(mergedPreview.content, /Custom claude note/);
+    const auxCtx: PlatformAuxiliaryContext = {
+      rootDir: process.cwd(),
+      conflictPolicy: "skip",
+    };
+    const auxFiles: readonly PlatformAuxiliaryFilePlan[] =
+      claudeStrategy.inspectAuxiliaryFiles(auxCtx);
+    assert.equal(Array.isArray(auxFiles), true);
 
     assert.equal(new CliUsageError("bad").exitCode, 2);
     assert.equal(new CliCancelledError().exitCode, 1);
+    const conflictItem: ConfigConflictItem = {
+      kind: "setting_conflict" satisfies ConfigConflictKind,
+      filePath: ".claude/settings.json",
+      platform: "claude",
+      keyOrSymbol: "agent",
+      message: "Conflict",
+    };
+    const conflictErr = new ConfigConflictError([conflictItem]);
+    assert.equal(conflictErr.exitCode, 1);
+    assert.equal(conflictErr.conflicts.length, 1);
+    assert.equal(conflictErr.name, "ConfigConflictError");
     assert.equal(
       new TemplateResolutionError("bad").name,
       "TemplateResolutionError",

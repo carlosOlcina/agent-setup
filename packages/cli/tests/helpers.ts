@@ -84,6 +84,7 @@ export interface ScriptedPromptStepLog {
   readonly confirmPrompts: string[];
   readonly selectPrompts: {
     readonly message: string;
+    readonly initialValue?: string;
     readonly options: readonly PromptOption<string>[];
   }[];
   readonly multiselectPrompts: {
@@ -213,6 +214,7 @@ export function createScriptedPromptAdapter(answers: ScriptedPromptAnswers): {
     }): Promise<T | symbol> {
       recorded.selectPrompts.push({
         message: options.message,
+        initialValue: options.initialValue,
         options: options.options,
       });
       const next = answers.selectAnswers?.[selectIndex];
