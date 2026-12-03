@@ -80,6 +80,7 @@ export function collectExistingHarnessFiles(
   const candidates = new Set<string>([
     ...CORE_INVARIANT_FILES,
     ...ADAPTER_FILES,
+    ".claude.json",
   ]);
   for (const platform of AGENT_PLATFORMS) {
     for (const file of PLATFORM_TEMPLATE_FILES[platform]) {

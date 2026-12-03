@@ -19,7 +19,7 @@ export function formatPlanSummary(
     `${c.bold("Mode:")} ${plan.mode}`,
     `${c.bold("Target:")} ${plan.rootDir}`,
     `${c.bold("Platforms:")} ${platformLabels}`,
-    `${c.bold("Operations:")} ${c.green(`${String(plan.counts.create)} create`)} | ${c.yellow(`${String(plan.counts.overwrite)} overwrite`)} | ${c.dim(`${String(plan.counts.skip)} skip`)}`,
+    `${c.bold("Operations:")} ${c.green(`${String(plan.counts.create)} create`)} | ${c.cyan(`${String(plan.counts.merge)} merge`)} | ${c.yellow(`${String(plan.counts.overwrite)} overwrite`)} | ${c.dim(`${String(plan.counts.skip)} skip`)}`,
   ];
 
   const preserved = plan.operations.filter((op) => op.preservesManagedBlocks);
@@ -35,7 +35,11 @@ export function formatPlanSummary(
     const previewLimit = 14;
     for (const op of activeOps.slice(0, previewLimit)) {
       const tag =
-        op.action === "create" ? c.green("[create]") : c.yellow("[overwrite]");
+        op.action === "create"
+          ? c.green("[create]")
+          : op.action === "merge"
+            ? c.cyan("[merge]")
+            : c.yellow("[overwrite]");
       lines.push(`  ${tag} ${op.relativePath}`);
     }
     if (activeOps.length > previewLimit) {

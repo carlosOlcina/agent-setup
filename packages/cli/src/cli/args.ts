@@ -10,7 +10,14 @@ import type {
 
 const VALID_PLATFORM_SET = new Set<string>(AGENT_PLATFORMS);
 type BooleanFlagName =
-  "help" | "version" | "json" | "yes" | "dryRun" | "overwrite" | "skipExisting";
+  | "help"
+  | "version"
+  | "json"
+  | "yes"
+  | "dryRun"
+  | "merge"
+  | "overwrite"
+  | "skipExisting";
 
 const BOOLEAN_FLAGS: Readonly<Record<string, BooleanFlagName>> = {
   "--help": "help",
@@ -21,6 +28,7 @@ const BOOLEAN_FLAGS: Readonly<Record<string, BooleanFlagName>> = {
   "--yes": "yes",
   "-y": "yes",
   "--dry-run": "dryRun",
+  "--merge": "merge",
   "--overwrite": "overwrite",
   "--skip-existing": "skipExisting",
 };
@@ -54,20 +62,25 @@ function validateCliOptions(
       'Cannot specify both a positional target directory and "--root".',
     );
   }
-  if (parsed.overwrite && parsed.skipExisting) {
+  const conflictFlagCount =
+    Number(parsed.merge) +
+    Number(parsed.overwrite) +
+    Number(parsed.skipExisting);
+  if (conflictFlagCount > 1) {
     throw new CliUsageError(
-      'Options "--overwrite" and "--skip-existing" are mutually exclusive.',
+      'Options "--merge", "--overwrite", and "--skip-existing" are mutually exclusive.',
     );
   }
   if (
     parsed.subcommand === "validate" &&
-    (parsed.overwrite ||
+    (parsed.merge ||
+      parsed.overwrite ||
       parsed.skipExisting ||
       parsed.dryRun ||
       !parsed.validate)
   ) {
     throw new CliUsageError(
-      'Subcommand "validate" is read-only and does not accept "--overwrite", "--skip-existing", "--dry-run", or "--no-validate".',
+      'Subcommand "validate" is read-only and does not accept "--merge", "--overwrite", "--skip-existing", "--dry-run", or "--no-validate".',
     );
   }
   if (
@@ -127,6 +140,7 @@ export function parseCliArgs(
     json: false,
     yes: false,
     dryRun: false,
+    merge: false,
     overwrite: false,
     skipExisting: false,
   };
@@ -197,9 +211,11 @@ export function parseCliArgs(
 }
 
 export function resolveConflictFlag(
+  merge: boolean,
   overwrite: boolean,
   skipExisting: boolean,
 ): Exclude<ConflictPolicy, "prompt"> | undefined {
+  if (merge) return "merge";
   if (overwrite) return "overwrite";
   return skipExisting ? "skip" : undefined;
 }
