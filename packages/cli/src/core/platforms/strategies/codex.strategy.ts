@@ -1,5 +1,19 @@
 import type { PlatformStrategy } from "../../../interfaces/index.js";
-import { buildStandardPlatformEntries } from "../shared.js";
+import { mergeCodexConfigToml } from "../../merge/index.js";
+import {
+  buildStandardPlatformEntries,
+  dispatchPlatformPrepare,
+  mergePlatformMarkdownOrAgent,
+} from "../shared.js";
+
+const mergeContent: PlatformStrategy["mergeContent"] = (context) =>
+  context.entry.projectRel === ".codex/config.toml"
+    ? mergeCodexConfigToml(
+        ".codex/config.toml",
+        context.templateContent,
+        context.existingContent,
+      )
+    : mergePlatformMarkdownOrAgent("codex", context);
 
 export const codexStrategy: PlatformStrategy = {
   id: "codex",
@@ -15,8 +29,11 @@ export const codexStrategy: PlatformStrategy = {
       [{ templateRel: "codex/config.toml", projectRel: ".codex/config.toml" }],
       ".toml",
     ),
-  prepareContent: (context) => ({
-    content: context.templateContent,
-    preservesManagedBlocks: false,
-  }),
+  mergeContent,
+  prepareContent: (context) =>
+    dispatchPlatformPrepare(context, mergeContent, (ctx) => ({
+      content: ctx.templateContent,
+      preservesManagedBlocks: false,
+    })),
+  inspectAuxiliaryFiles: () => [],
 };

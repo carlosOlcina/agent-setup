@@ -1,8 +1,12 @@
 import type { PlatformStrategy } from "../../../interfaces/index.js";
 import {
   buildStandardPlatformEntries,
-  prepareMarkdownContent,
+  dispatchPlatformPrepare,
+  mergePlatformMarkdownOrAgent,
 } from "../shared.js";
+
+const mergeContent: PlatformStrategy["mergeContent"] = (context) =>
+  mergePlatformMarkdownOrAgent("agents", context);
 
 export const agentsStrategy: PlatformStrategy = {
   id: "agents",
@@ -19,5 +23,7 @@ export const agentsStrategy: PlatformStrategy = {
         projectRel: ".agents/rules/sdd-leader.md",
       },
     ]),
-  prepareContent: prepareMarkdownContent,
+  mergeContent,
+  prepareContent: (context) => dispatchPlatformPrepare(context, mergeContent),
+  inspectAuxiliaryFiles: () => [],
 };

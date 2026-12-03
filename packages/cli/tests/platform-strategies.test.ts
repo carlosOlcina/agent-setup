@@ -6,6 +6,7 @@ import {
   AGENT_PLATFORMS,
   type AgentPlatform,
   CliUsageError,
+  ConfigConflictError,
   createPlatformStrategyRegistry,
   getPlatformStrategy,
   initHarness,
@@ -521,6 +522,77 @@ describe("per-platform strategy registry, derived constants, Markdown blocks, an
       assert.equal(result.validation?.summary.errorCount, 0);
     } finally {
       removeTempDir(targetDir);
+    }
+  });
+
+  it("exposes strategy-owned mergeContent and inspectAuxiliaryFiles across all 9 platforms including root .claude.json inspection (R6, R7)", () => {
+    for (const platform of AGENT_PLATFORMS) {
+      const strategy = getPlatformStrategy(platform);
+      assert.equal(typeof strategy.mergeContent, "function");
+      assert.equal(typeof strategy.inspectAuxiliaryFiles, "function");
+    }
+
+    const claude = getPlatformStrategy("claude");
+    const absentDir = createTempDir("olcina-claude-aux-absent-");
+    const validDir = createTempDir("olcina-claude-aux-valid-");
+    const brokenDir = createTempDir("olcina-claude-aux-broken-");
+    const conflictDir = createTempDir("olcina-claude-aux-conflict-");
+    try {
+      assert.deepEqual(
+        claude.inspectAuxiliaryFiles({
+          rootDir: absentDir,
+          conflictPolicy: "merge",
+        }),
+        [],
+      );
+
+      const rawClaudeJson =
+        '{\n  "mcpServers": { "fs": { "command": "npx" } }\n}\n';
+      writeFixtureFile(validDir, ".claude.json", rawClaudeJson);
+      const validAux = claude.inspectAuxiliaryFiles({
+        rootDir: validDir,
+        conflictPolicy: "merge",
+      });
+      assert.equal(validAux.length, 1);
+      assert.equal(validAux[0]?.relativePath, ".claude.json");
+      assert.equal(validAux[0]?.action, "skip");
+      assert.equal(validAux[0]?.content, rawClaudeJson);
+
+      writeFixtureFile(brokenDir, ".claude.json", "{ malformed");
+      assert.throws(
+        () =>
+          claude.inspectAuxiliaryFiles({
+            rootDir: brokenDir,
+            conflictPolicy: "merge",
+          }),
+        (error: unknown) =>
+          error instanceof ConfigConflictError &&
+          error.conflicts[0]?.kind === "malformed_config" &&
+          error.conflicts[0]?.filePath === ".claude.json",
+      );
+
+      writeFixtureFile(
+        conflictDir,
+        ".claude.json",
+        JSON.stringify({ agent: "implementer" }),
+      );
+      assert.throws(
+        () =>
+          claude.inspectAuxiliaryFiles({
+            rootDir: conflictDir,
+            conflictPolicy: "merge",
+          }),
+        (error: unknown) =>
+          error instanceof ConfigConflictError &&
+          error.conflicts[0]?.kind === "setting_conflict" &&
+          error.conflicts[0]?.filePath === ".claude.json" &&
+          error.conflicts[0]?.keyOrSymbol === "agent",
+      );
+    } finally {
+      removeTempDir(absentDir);
+      removeTempDir(validDir);
+      removeTempDir(brokenDir);
+      removeTempDir(conflictDir);
     }
   });
 });

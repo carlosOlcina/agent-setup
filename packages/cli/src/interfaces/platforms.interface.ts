@@ -25,10 +25,27 @@ export interface PlatformTemplateEntry {
   readonly projectRel: string;
 }
 
+export interface PlatformPreparedContent {
+  readonly content: string;
+  readonly preservesManagedBlocks: boolean;
+}
+
+export interface PlatformAuxiliaryContext {
+  readonly rootDir: string;
+  readonly conflictPolicy: "merge" | "overwrite" | "skip";
+}
+
+export interface PlatformAuxiliaryFilePlan {
+  readonly relativePath: string;
+  readonly action: "merge" | "skip";
+  readonly preservesManagedBlocks: boolean;
+  readonly content: string;
+}
+
 export interface PlatformContentContext {
   readonly entry: PlatformTemplateEntry;
   readonly templateContent: string;
-  readonly action: "create" | "overwrite";
+  readonly action: "create" | "merge" | "overwrite";
   readonly existingContent?: string;
 }
 
@@ -36,10 +53,15 @@ export interface PlatformStrategy {
   readonly id: AgentPlatform;
   readonly metadata: PlatformMetadata;
   readonly getTemplateEntries: () => readonly PlatformTemplateEntry[];
-  readonly prepareContent: (context: PlatformContentContext) => {
-    readonly content: string;
-    readonly preservesManagedBlocks: boolean;
-  };
+  readonly prepareContent: (
+    context: PlatformContentContext,
+  ) => PlatformPreparedContent;
+  readonly mergeContent: (
+    context: PlatformContentContext & { readonly existingContent: string },
+  ) => PlatformPreparedContent;
+  readonly inspectAuxiliaryFiles: (
+    context: PlatformAuxiliaryContext,
+  ) => readonly PlatformAuxiliaryFilePlan[];
 }
 
 export type PlatformInstallStrategyRegistry = ReadonlyMap<

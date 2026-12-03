@@ -30,6 +30,7 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
     assert.match(helpOutcome.stdout, /olcina/);
     assert.match(helpOutcome.stdout, /provisional/i);
     assert.match(helpOutcome.stdout, /--platforms/);
+    assert.match(helpOutcome.stdout, /--merge/);
     assert.match(
       helpOutcome.stdout,
       /Initialize SDD harness, resolve placeholders, and configure selected platforms \(default\)/,
@@ -280,6 +281,37 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
           argv: ["validate", "--root", targetDir, "--overwrite"],
           isTTY: false,
         },
+        {
+          label: "mutually exclusive merge and overwrite",
+          argv: [
+            "init",
+            "--yes",
+            "--root",
+            targetDir,
+            "--merge",
+            "--overwrite",
+          ],
+          isTTY: false,
+        },
+        {
+          label: "mutually exclusive merge and skip-existing",
+          argv: [
+            "add",
+            "--yes",
+            "--root",
+            targetDir,
+            "--platforms",
+            "claude",
+            "--merge",
+            "--skip-existing",
+          ],
+          isTTY: false,
+        },
+        {
+          label: "validate with --merge",
+          argv: ["validate", "--root", targetDir, "--merge"],
+          isTTY: false,
+        },
       ];
 
       for (const testCase of invalidCases) {
@@ -300,6 +332,103 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
 
       const after = snapshotDirectoryTree(targetDir);
       assert.deepEqual([...after.entries()], [...before.entries()]);
+    } finally {
+      removeTempDir(targetDir);
+    }
+  });
+
+  it("supports --merge and default merge non-interactively and exits with status 1 without stack traces on ConfigConflictError (R2, R4, R13, R15, R16)", async () => {
+    const targetDir = createTempDir("olcina-cli-merge-");
+    try {
+      writeFixtureFile(
+        targetDir,
+        "package.json",
+        JSON.stringify({
+          name: "cli-merge-repo",
+          scripts: {
+            lint: "eslint .",
+            typecheck: "tsc --noEmit",
+            test: "node --test",
+            build: "tsc",
+          },
+          devDependencies: { typescript: "^5.8.0" },
+        }),
+      );
+      writeFixtureFile(
+        targetDir,
+        ".claude/settings.json",
+        JSON.stringify({ model: "claude-sonnet-4-5", env: { CI: "true" } }),
+      );
+
+      // Default omitted conflict flag on init merges non-destructively
+      const defaultInit = await runCli(
+        [
+          "init",
+          "--yes",
+          "--root",
+          targetDir,
+          "--platforms",
+          "claude",
+          "--json",
+        ],
+        { isTTY: false, color: false },
+      );
+      assert.equal(defaultInit.exitCode, 0);
+      const initJson = JSON.parse(defaultInit.stdout) as HarnessOperationResult;
+      assert.ok(initJson.plan.counts.merge >= 1);
+      const claudeSettings = JSON.parse(
+        readFixtureFile(targetDir, ".claude/settings.json"),
+      ) as { agent: string; model: string; env: Record<string, string> };
+      assert.equal(claudeSettings.agent, "leader");
+      assert.equal(claudeSettings.model, "claude-sonnet-4-5");
+      assert.equal(claudeSettings.env.CI, "true");
+
+      // Explicit --merge on add merges codex TOML non-destructively
+      writeFixtureFile(
+        targetDir,
+        ".codex/config.toml",
+        'model = "o3"\n\n[profiles.fast]\napproval_policy = "on-request"\n',
+      );
+      const explicitAddMerge = await runCli(
+        [
+          "add",
+          "--yes",
+          "--root",
+          targetDir,
+          "--platforms",
+          "codex",
+          "--merge",
+          "--json",
+        ],
+        { isTTY: false, color: false },
+      );
+      assert.equal(explicitAddMerge.exitCode, 0);
+      const codexToml = readFixtureFile(targetDir, ".codex/config.toml");
+      assert.match(codexToml, /model = "o3"/);
+      assert.match(codexToml, /\[profiles\.fast\]/);
+      assert.match(codexToml, /multi_agent = true/);
+
+      // Conflicting key exits 1 on stderr without stack trace and without mutating disk
+      writeFixtureFile(
+        targetDir,
+        ".claude/settings.json",
+        JSON.stringify({ agent: "reviewer" }),
+      );
+      const beforeConflict = snapshotDirectoryTree(targetDir);
+      const conflictOutcome = await runCli(
+        ["init", "--yes", "--root", targetDir, "--platforms", "claude"],
+        { isTTY: false, color: false },
+      );
+      assert.equal(conflictOutcome.exitCode, 1);
+      assert.equal(conflictOutcome.stdout, "");
+      assert.match(conflictOutcome.stderr, /\[setting_conflict\]/);
+      assert.match(conflictOutcome.stderr, /\.claude\/settings\.json/);
+      assert.doesNotMatch(conflictOutcome.stderr, /\n\s+at\s+/);
+      const afterConflict = snapshotDirectoryTree(targetDir);
+      assert.deepEqual(
+        [...afterConflict.entries()],
+        [...beforeConflict.entries()],
+      );
     } finally {
       removeTempDir(targetDir);
     }

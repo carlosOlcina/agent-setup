@@ -5,13 +5,15 @@ import { describe, it } from "node:test";
 import { formatValidationReport, validateHarness } from "@repo/agent-conf";
 import {
   createValidProjectFixture,
+  createValidTemplateFixture,
+  PACKAGE_ROOT,
   readFixtureFile,
   removeTempDir,
   writeFixtureFile,
 } from "./helpers.ts";
 
 describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, DSH, role tools, forbidden refs, parity)", () => {
-  it("rejects unexpected excluded agents and missing required SDD agents across platforms including GitHub Copilot and DSH (R3)", () => {
+  it("rejects unexpected excluded agents, subdirectories, and missing required SDD agents while permitting non-conflicting custom agents unless canonicalTemplateRoot is set (R3, R17)", () => {
     const projectDir = createValidProjectFixture({ stack: "python" });
     try {
       writeFixtureFile(
@@ -19,6 +21,14 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
         ".agents/agents/secure-auditer.md",
         "---\nname: secure-auditer\n---\n# Extra\n",
       );
+      writeFixtureFile(
+        projectDir,
+        ".claude/agents/skill-generator.md",
+        "---\nname: skill-generator\n---\n# Extra\n",
+      );
+      fs.mkdirSync(path.join(projectDir, ".cursor/agents/nested"), {
+        recursive: true,
+      });
       writeFixtureFile(
         projectDir,
         ".github/agents/extra.agent.md",
@@ -40,8 +50,23 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
         result.issues.some(
           (issue) =>
             issue.code === "AGENT_UNEXPECTED_FILE" &&
+            issue.filePath === ".claude/agents/skill-generator.md",
+        ),
+      );
+      assert.ok(
+        result.issues.some(
+          (issue) =>
+            issue.code === "AGENT_UNEXPECTED_FILE" &&
+            issue.filePath === ".cursor/agents/nested",
+        ),
+      );
+      assert.equal(
+        result.issues.some(
+          (issue) =>
+            issue.code === "AGENT_UNEXPECTED_FILE" &&
             issue.filePath === ".github/agents/extra.agent.md",
         ),
+        false,
       );
       assert.ok(
         result.issues.some(
@@ -57,8 +82,173 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
             issue.filePath === ".github/agents/reviewer.agent.md",
         ),
       );
+
+      const canonicalResult = validateHarness({
+        rootDir: projectDir,
+        mode: "project",
+        canonicalTemplateRoot: PACKAGE_ROOT,
+      });
+      assert.equal(canonicalResult.valid, false);
+      assert.ok(
+        canonicalResult.issues.some(
+          (issue) =>
+            issue.code === "AGENT_UNEXPECTED_FILE" &&
+            issue.filePath === ".github/agents/extra.agent.md",
+        ),
+      );
     } finally {
       removeTempDir(projectDir);
+    }
+  });
+
+  it("permits non-conflicting custom client agents and custom Cordis entries in project mode without canonicalTemplateRoot while rejecting them in template/canonical modes and rejecting excluded or skill references (R17)", () => {
+    const projectDir = createValidProjectFixture({ stack: "python" });
+    const templateDir = createValidTemplateFixture();
+    try {
+      writeFixtureFile(
+        projectDir,
+        ".agents/agents/custom-helper.md",
+        "---\nname: custom-helper\n---\n# Custom Helper\nHelp with local formatting.\n",
+      );
+      writeFixtureFile(
+        projectDir,
+        ".claude/agents/custom-helper.md",
+        "---\nname: custom-helper\n---\n# Custom Claude Helper\n",
+      );
+      writeFixtureFile(
+        projectDir,
+        ".codex/agents/custom-helper.toml",
+        'name = "custom-helper"\ndescription = "Custom Codex helper"\ndeveloper_instructions = "# Custom Codex Helper"\n',
+      );
+      writeFixtureFile(
+        projectDir,
+        ".github/agents/custom-helper.agent.md",
+        "---\nname: custom-helper\n---\n# Custom Copilot Helper\n",
+      );
+
+      const existingDsh = readFixtureFile(projectDir, ".dsh/cordis.patch.yml");
+      const customDshEntries = [
+        "",
+        "  - id: custom-telemetry",
+        '    name: "@acme/dsh-telemetry"',
+        "    config:",
+        "      enabled: true",
+        "",
+        "  - id: preset-custom-qa",
+        '    name: "@deepseek-ai/dsh-agent-preset"',
+        "    config:",
+        "      id: custom-qa",
+        '      name: "Custom QA"',
+        '      description: "Client custom QA preset"',
+        "      order: 10",
+        "    children:",
+        '      - name: "@deepseek-ai/dsh-persona"',
+        "        config:",
+        '          prefix: "# Custom QA Agent"',
+      ].join("\n");
+      writeFixtureFile(
+        projectDir,
+        ".dsh/cordis.patch.yml",
+        `${existingDsh.trimEnd()}\n${customDshEntries}\n`,
+      );
+
+      const projectResult = validateHarness({
+        rootDir: projectDir,
+        mode: "project",
+      });
+      assert.equal(
+        projectResult.valid,
+        true,
+        formatValidationReport(projectResult),
+      );
+      assert.equal(projectResult.issues.length, 0);
+
+      const canonicalResult = validateHarness({
+        rootDir: projectDir,
+        mode: "project",
+        canonicalTemplateRoot: PACKAGE_ROOT,
+      });
+      assert.equal(canonicalResult.valid, false);
+      for (const expectedFile of [
+        ".agents/agents/custom-helper.md",
+        ".claude/agents/custom-helper.md",
+        ".codex/agents/custom-helper.toml",
+        ".github/agents/custom-helper.agent.md",
+        ".dsh/cordis.patch.yml",
+      ]) {
+        assert.ok(
+          canonicalResult.issues.some(
+            (issue) =>
+              issue.code === "AGENT_UNEXPECTED_FILE" &&
+              issue.filePath === expectedFile,
+          ),
+          `Expected AGENT_UNEXPECTED_FILE for "${expectedFile}" under canonicalTemplateRoot`,
+        );
+      }
+
+      writeFixtureFile(
+        templateDir,
+        "agents/agents/custom-helper.md",
+        "---\nname: custom-helper\n---\n# Custom Helper\n",
+      );
+      const tplDsh = readFixtureFile(templateDir, "dsh/cordis.patch.yml");
+      writeFixtureFile(
+        templateDir,
+        "dsh/cordis.patch.yml",
+        `${tplDsh.trimEnd()}\n${customDshEntries}\n`,
+      );
+      const tplResult = validateHarness({
+        rootDir: templateDir,
+        mode: "template",
+      });
+      assert.equal(tplResult.valid, false);
+      assert.ok(
+        tplResult.issues.some(
+          (issue) =>
+            issue.code === "AGENT_UNEXPECTED_FILE" &&
+            issue.filePath === "agents/agents/custom-helper.md",
+        ),
+      );
+      assert.ok(
+        tplResult.issues.some(
+          (issue) =>
+            issue.code === "AGENT_UNEXPECTED_FILE" &&
+            issue.filePath === "dsh/cordis.patch.yml",
+        ),
+      );
+
+      writeFixtureFile(
+        projectDir,
+        ".claude/agents/custom-helper.md",
+        "---\nname: custom-helper\n---\n# Custom Helper\nLoad .claude/skills and read SKILL.md.\n",
+      );
+      writeFixtureFile(
+        projectDir,
+        ".dsh/cordis.patch.yml",
+        `${existingDsh.trimEnd()}\n  - id: custom-skill\n    name: "@deepseek-ai/dsh-tool-skill"\n`,
+      );
+      const forbiddenResult = validateHarness({
+        rootDir: projectDir,
+        mode: "project",
+      });
+      assert.equal(forbiddenResult.valid, false);
+      assert.ok(
+        forbiddenResult.issues.some(
+          (issue) =>
+            issue.code === "AGENT_FORBIDDEN_REFERENCE" &&
+            issue.filePath === ".claude/agents/custom-helper.md",
+        ),
+      );
+      assert.ok(
+        forbiddenResult.issues.some(
+          (issue) =>
+            issue.code === "AGENT_FORBIDDEN_REFERENCE" &&
+            issue.filePath === ".dsh/cordis.patch.yml",
+        ),
+      );
+    } finally {
+      removeTempDir(projectDir);
+      removeTempDir(templateDir);
     }
   });
 

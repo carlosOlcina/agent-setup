@@ -18,6 +18,7 @@ import {
 import type { AgentPlatform, SddAgentName } from "../../types.js";
 import {
   isExistingDirectory,
+  readProjectFile,
   type ValidationContext,
 } from "../structure.validator.js";
 
@@ -101,6 +102,8 @@ export function scanForbiddenReferences(
   }
 }
 
+const EXCLUDED_AGENT_FILE_PATTERN = /^(?:secure-auditer|skill-generator)\b/i;
+
 export function validateDirectoryMembership(
   ctx: ValidationContext,
   relativeDir: string,
@@ -112,6 +115,8 @@ export function validateDirectoryMembership(
   }
 
   const expectedSet = new Set<string>(expectedFileNames);
+  const allowCustomAgents =
+    ctx.mode === "project" && ctx.canonicalTemplateRoot === undefined;
 
   let entries: fs.Dirent[];
   try {
@@ -123,7 +128,22 @@ export function validateDirectoryMembership(
   const foundFileNames = new Set<string>();
   for (const entry of entries) {
     const entryRel = `${relativeDir}/${entry.name}`;
-    if (!entry.isFile() || !expectedSet.has(entry.name)) {
+    if (!entry.isFile()) {
+      ctx.issues.push({
+        code: "AGENT_UNEXPECTED_FILE",
+        severity: "error",
+        message: `Unexpected non-file entry "${entry.name}" in "${relativeDir}"; subdirectories are not permitted.`,
+        filePath: entryRel,
+      });
+      continue;
+    }
+
+    if (expectedSet.has(entry.name)) {
+      foundFileNames.add(entry.name);
+      continue;
+    }
+
+    if (!allowCustomAgents || EXCLUDED_AGENT_FILE_PATTERN.test(entry.name)) {
       ctx.issues.push({
         code: "AGENT_UNEXPECTED_FILE",
         severity: "error",
@@ -132,7 +152,11 @@ export function validateDirectoryMembership(
       });
       continue;
     }
-    foundFileNames.add(entry.name);
+
+    const customFile = readProjectFile(ctx, entryRel);
+    if (customFile.exists) {
+      scanForbiddenReferences(ctx, entryRel, customFile.content, false);
+    }
   }
 
   for (const expectedName of expectedSet) {

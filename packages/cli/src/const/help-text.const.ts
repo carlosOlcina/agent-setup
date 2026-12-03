@@ -16,6 +16,7 @@ Options:
   --root <dir>        Target repository directory (default: current working directory)
   --platforms <csv>   Comma-separated platforms (${AGENT_PLATFORMS.join(",")})
   --yes, -y           Accept auto-detected defaults non-interactively
+  --merge             Non-destructively merge SDD defaults into existing configs (default)
   --overwrite         Overwrite existing files (preserving <!-- BEGIN:... --> managed blocks)
   --skip-existing     Skip existing files and create only missing files
   --dry-run           Preview planned file operations without modifying disk

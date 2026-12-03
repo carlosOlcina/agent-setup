@@ -10,7 +10,11 @@ import {
   executeValidateCommand,
 } from "./cli/commands.js";
 import { HELP_TEXT, PACKAGE_NAME, PACKAGE_VERSION } from "./const/index.js";
-import { CliCancelledError, CliUsageError } from "./errors/index.js";
+import {
+  CliCancelledError,
+  CliUsageError,
+  ConfigConflictError,
+} from "./errors/index.js";
 import type {
   CliExecutionResult,
   CliRuntimeDependencies,
@@ -75,6 +79,7 @@ export async function runCli(
     }
 
     const conflictFlag = resolveConflictFlag(
+      parsed.merge,
       parsed.overwrite,
       parsed.skipExisting,
     );
@@ -91,6 +96,13 @@ export async function runCli(
   } catch (error) {
     if (error instanceof CliCancelledError) {
       return { exitCode: 1, stdout: "", stderr: "" };
+    }
+    if (error instanceof ConfigConflictError) {
+      return {
+        exitCode: error.exitCode,
+        stdout: "",
+        stderr: `${error.message}\n`,
+      };
     }
     if (error instanceof CliUsageError) {
       return {

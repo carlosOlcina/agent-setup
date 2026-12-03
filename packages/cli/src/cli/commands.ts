@@ -50,14 +50,14 @@ export async function executeNonInteractiveCommand(
       ? await addPlatforms({
           rootDir: parsed.rootDir,
           platforms: selectedPlatforms,
-          conflictPolicy: conflictFlag ?? "skip",
+          conflictPolicy: conflictFlag ?? "merge",
           dryRun: parsed.dryRun,
           validate: parsed.validate,
         })
       : await initHarness({
           rootDir: parsed.rootDir,
           platforms: selectedPlatforms,
-          conflictPolicy: conflictFlag ?? "skip",
+          conflictPolicy: conflictFlag ?? "merge",
           dryRun: parsed.dryRun,
           validate: parsed.validate,
         });

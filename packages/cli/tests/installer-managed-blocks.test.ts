@@ -234,4 +234,128 @@ describe("installer, multi-platform generation, conflict handling, and managed b
       removeTempDir(targetDir);
     }
   });
+
+  it("defaults omitted conflictPolicy to merge in planHarnessInstallation, initHarness, and addPlatforms while preserving core/adapter files in add mode and non-AGENTS core/adapter files in init mode (R1, R4, R11, R12)", async () => {
+    const targetDir = createTempDir("olcina-default-merge-policy-");
+    try {
+      const customArch =
+        "# Architecture\n\n## Project Structure\n\nsrc/\n\n## Principles\n\n1. Clean.\n\n## What Not To Do\n\n- None.\n";
+      const customBacklog = JSON.stringify(
+        {
+          project: "custom-project",
+          description: "Preserve me",
+          rules: {
+            one_feature_at_a_time: true,
+            require_tests_to_close: true,
+            require_approved_spec_to_implement: true,
+            valid_status: [
+              "pending",
+              "spec_ready",
+              "in_progress",
+              "done",
+              "blocked",
+            ],
+            sdd_required_when: 'feature has "sdd": true',
+          },
+          features: [
+            {
+              name: "existing-feature",
+              title: "Existing feature",
+              description: "Must remain intact",
+              sdd: true,
+              status: "pending",
+              acceptance_criteria: ["Keep existing feature backlog intact"],
+            },
+          ],
+        },
+        null,
+        2,
+      );
+      writeFixtureFile(
+        targetDir,
+        "AGENTS.md",
+        "<!-- BEGIN:custom-block -->\nKeep custom block\n<!-- END:custom-block -->\n\n# Old Client Guide\n",
+      );
+      writeFixtureFile(targetDir, "docs/architecture.md", customArch);
+      writeFixtureFile(targetDir, "feature_list.json", customBacklog);
+      writeFixtureFile(
+        targetDir,
+        ".claude/settings.json",
+        JSON.stringify({ model: "claude-sonnet-4-5" }),
+      );
+
+      const defaultPlan = planHarnessInstallation({
+        mode: "init",
+        rootDir: targetDir,
+        platforms: ["claude"],
+      });
+      assert.equal(
+        defaultPlan.operations.find((op) => op.relativePath === "AGENTS.md")
+          ?.action,
+        "merge",
+      );
+      assert.equal(
+        defaultPlan.operations.find(
+          (op) => op.relativePath === "docs/architecture.md",
+        )?.action,
+        "skip",
+      );
+      assert.equal(
+        defaultPlan.operations.find(
+          (op) => op.relativePath === "feature_list.json",
+        )?.action,
+        "skip",
+      );
+      assert.equal(
+        defaultPlan.operations.find(
+          (op) => op.relativePath === ".claude/settings.json",
+        )?.action,
+        "merge",
+      );
+      assert.equal(defaultPlan.counts.merge, 2);
+
+      const initRes = await initHarness({
+        rootDir: targetDir,
+        platforms: ["claude"],
+      });
+      assert.equal(initRes.plan.counts.merge, 2);
+      assert.equal(
+        readFixtureFile(targetDir, "docs/architecture.md"),
+        customArch,
+      );
+      assert.equal(
+        readFixtureFile(targetDir, "feature_list.json"),
+        customBacklog,
+      );
+      assert.match(
+        readFixtureFile(targetDir, "AGENTS.md"),
+        /<!-- BEGIN:custom-block -->/,
+      );
+      assert.match(
+        readFixtureFile(targetDir, "AGENTS.md"),
+        /# Old Client Guide/,
+      );
+
+      // In add mode, even AGENTS.md is skipped when existing
+      const beforeAgents = readFixtureFile(targetDir, "AGENTS.md");
+      const addPlan = planHarnessInstallation({
+        mode: "add",
+        rootDir: targetDir,
+        platforms: ["cursor"],
+      });
+      assert.equal(
+        addPlan.operations.find((op) => op.relativePath === "AGENTS.md")
+          ?.action,
+        "skip",
+      );
+      const addRes = await addPlatforms({
+        rootDir: targetDir,
+        platforms: ["cursor"],
+      });
+      assert.equal(readFixtureFile(targetDir, "AGENTS.md"), beforeAgents);
+      assert.equal(addRes.validation?.valid, true);
+    } finally {
+      removeTempDir(targetDir);
+    }
+  });
 });

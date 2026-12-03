@@ -2,9 +2,9 @@ import type { AdapterPlaceholderValues } from "./adapter.interface.js";
 import type { AgentPlatform } from "./platforms.interface.js";
 import type { ValidationResult } from "./validation.interface.js";
 
-export type ConflictPolicy = "prompt" | "overwrite" | "skip";
+export type ConflictPolicy = "prompt" | "merge" | "overwrite" | "skip";
 
-export type PlannedFileAction = "create" | "overwrite" | "skip";
+export type PlannedFileAction = "create" | "merge" | "overwrite" | "skip";
 
 export interface PlannedFileOperation {
   readonly relativePath: string;
@@ -29,6 +29,7 @@ export interface HarnessInstallPlan {
   readonly operations: readonly PlannedFileOperation[];
   readonly counts: {
     readonly create: number;
+    readonly merge: number;
     readonly overwrite: number;
     readonly skip: number;
   };
