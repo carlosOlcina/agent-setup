@@ -5,7 +5,6 @@
 
 ---
 
-
 ## 2026-11-25 — Feature `agent-conf` (`done`)
 
 - **Spec:** `specs/agent-conf/{requirements.md, design.md, tasks.md}` (`R1`–`R20` in strict English EARS; tasks `T1`–`T9` all `[x]`).
@@ -15,7 +14,6 @@
   - Applied English dogfooding at the root of `Olcina-IA` (preserving the Turborepo managed block in `AGENTS.md`, removing excluded agents `secure-auditer` and `skill-generator`, migrating root `docs/` and `feature_list.json` description to English, and verifying canonical parity against `packages/agent-conf`).
 - **Review & Sign-off:** `reviewer` issued `APPROVED` (`progress/review_agent-conf.md`), human accepted, and feature transitioned to `"status": "done"` in `feature_list.json`.
 - **Reports:** `progress/impl_agent-conf.md`, `progress/review_agent-conf.md`.
-
 
 ## 2026-11-30 — Feature `multi-platform-agent-conf` (`done`)
 

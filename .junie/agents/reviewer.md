@@ -40,19 +40,23 @@ Write `progress/review_<name>.md` using this structure:
 **Verdict:** APPROVED | CHANGES_REQUESTED
 
 ## Requirements ↔ Tests Traceability
+
 - R1: [x] covered by `<test_file>` → `<test_name>`
-- R2: [ ]  ← Missing concrete test coverage
+- R2: [ ] ← Missing concrete test coverage
 
 ## Completed Tasks
+
 - T1: [x]
-- T2: [ ]  ← Still `[ ]` in specs/<name>/tasks.md without justification
+- T2: [ ] ← Still `[ ]` in specs/<name>/tasks.md without justification
 
 ## Verification Run
+
 - `<lint command>`: PASS | FAIL
 - `<typecheck command>`: PASS | FAIL
 - `<test command>`: PASS | FAIL
 
 ## Checkpoints
+
 - C1: [x]
 - C2: [x]
 - C3: [x]
@@ -61,6 +65,7 @@ Write `progress/review_<name>.md` using this structure:
 - C6: [x]
 
 ## Required Changes (if applicable)
+
 1. `<file:line>` — concrete description of the defect and required fix.
 ```
 
