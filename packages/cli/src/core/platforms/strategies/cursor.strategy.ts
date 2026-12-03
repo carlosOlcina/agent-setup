@@ -1,8 +1,12 @@
 import type { PlatformStrategy } from "../../../interfaces/index.js";
 import {
   buildStandardPlatformEntries,
-  prepareMarkdownContent,
+  dispatchPlatformPrepare,
+  mergePlatformMarkdownOrAgent,
 } from "../shared.js";
+
+const mergeContent: PlatformStrategy["mergeContent"] = (context) =>
+  mergePlatformMarkdownOrAgent("cursor", context);
 
 export const cursorStrategy: PlatformStrategy = {
   id: "cursor",
@@ -19,5 +23,7 @@ export const cursorStrategy: PlatformStrategy = {
         projectRel: ".cursor/rules/sdd-leader.mdc",
       },
     ]),
-  prepareContent: prepareMarkdownContent,
+  mergeContent,
+  prepareContent: (context) => dispatchPlatformPrepare(context, mergeContent),
+  inspectAuxiliaryFiles: () => [],
 };

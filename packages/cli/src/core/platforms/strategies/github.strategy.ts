@@ -1,8 +1,12 @@
 import type { PlatformStrategy } from "../../../interfaces/index.js";
 import {
   buildStandardPlatformEntries,
-  prepareMarkdownContent,
+  dispatchPlatformPrepare,
+  mergePlatformMarkdownOrAgent,
 } from "../shared.js";
+
+const mergeContent: PlatformStrategy["mergeContent"] = (context) =>
+  mergePlatformMarkdownOrAgent("github", context);
 
 export const githubStrategy: PlatformStrategy = {
   id: "github",
@@ -23,5 +27,7 @@ export const githubStrategy: PlatformStrategy = {
       ],
       ".agent.md",
     ),
-  prepareContent: prepareMarkdownContent,
+  mergeContent,
+  prepareContent: (context) => dispatchPlatformPrepare(context, mergeContent),
+  inspectAuxiliaryFiles: () => [],
 };

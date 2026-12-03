@@ -2,20 +2,29 @@ import { SDD_AGENTS } from "../../const/sdd-agents.const.js";
 import type {
   AgentPlatform,
   PlatformContentContext,
+  PlatformPreparedContent,
   PlatformTemplateEntry,
+  SddAgentName,
 } from "../../interfaces/index.js";
 import {
   extractManagedBlocks,
   preserveManagedBlocks,
 } from "../managed-blocks.js";
+import {
+  deepMergeJsonObjects,
+  isPlainJsonObject,
+  mergeCollidingSddAgent,
+  mergeMarkdownEntryOrRule,
+  mergeUniqueStrings,
+  pickNonEmptyString,
+} from "../merge/index.js";
 
-export { SDD_AGENTS };
-
-export function isPlainJsonObject(
-  value: unknown,
-): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+export {
+  isPlainJsonObject,
+  mergeUniqueStrings,
+  pickNonEmptyString,
+  SDD_AGENTS,
+};
 
 function parsePlainJsonObject(
   raw: string,
@@ -26,61 +35,6 @@ function parsePlainJsonObject(
   } catch {
     return undefined;
   }
-}
-
-function deepMergeJsonObjects(
-  defaults: Readonly<Record<string, unknown>>,
-  existing: Readonly<Record<string, unknown>>,
-): Record<string, unknown> {
-  const merged: Record<string, unknown> = {};
-
-  for (const [key, value] of Object.entries(defaults)) {
-    if (key === "__proto__" || key === "constructor" || key === "prototype") {
-      continue;
-    }
-    merged[key] = value;
-  }
-
-  for (const [key, existingValue] of Object.entries(existing)) {
-    if (key === "__proto__" || key === "constructor" || key === "prototype") {
-      continue;
-    }
-    const defaultValue = merged[key];
-    merged[key] =
-      isPlainJsonObject(defaultValue) && isPlainJsonObject(existingValue)
-        ? deepMergeJsonObjects(defaultValue, existingValue)
-        : existingValue;
-  }
-
-  return merged;
-}
-
-export function mergeUniqueStrings(
-  primary: unknown,
-  secondary: unknown,
-): string[] {
-  const result: string[] = [];
-  const seen = new Set<string>();
-
-  for (const list of [primary, secondary]) {
-    if (!Array.isArray(list)) {
-      continue;
-    }
-    for (const item of list) {
-      if (typeof item === "string" && !seen.has(item)) {
-        seen.add(item);
-        result.push(item);
-      }
-    }
-  }
-
-  return result;
-}
-
-export function pickNonEmptyString(value: unknown, fallback: unknown): unknown {
-  return typeof value === "string" && value.trim().length > 0
-    ? value
-    : fallback;
 }
 
 export function buildStandardPlatformEntries(
@@ -97,10 +51,9 @@ export function buildStandardPlatformEntries(
   ];
 }
 
-export function prepareMarkdownContent(context: PlatformContentContext): {
-  readonly content: string;
-  readonly preservesManagedBlocks: boolean;
-} {
+export function prepareMarkdownContent(
+  context: PlatformContentContext,
+): PlatformPreparedContent {
   const isMarkdown =
     context.entry.projectRel.endsWith(".md") ||
     context.entry.projectRel.endsWith(".mdc");
@@ -131,10 +84,7 @@ export function mergeJsonSettingsOverwrite(
     merged: Record<string, unknown>,
     defaults: Readonly<Record<string, unknown>>,
   ) => Record<string, unknown>,
-): {
-  readonly content: string;
-  readonly preservesManagedBlocks: boolean;
-} {
+): PlatformPreparedContent {
   if (context.action !== "overwrite" || context.existingContent === undefined) {
     return {
       content: context.templateContent,
@@ -161,4 +111,60 @@ export function mergeJsonSettingsOverwrite(
     content: `${JSON.stringify(normalized, null, 2)}\n`,
     preservesManagedBlocks: false,
   };
+}
+
+export function extractSddAgentName(
+  platform: AgentPlatform,
+  projectRel: string,
+): SddAgentName | undefined {
+  const prefix = `.${platform}/agents/`;
+  if (!projectRel.startsWith(prefix)) {
+    return undefined;
+  }
+  const fileName = projectRel.slice(prefix.length);
+  const stem = fileName.replace(/(?:\.agent)?\.(?:md|toml)$/, "");
+  return (SDD_AGENTS as readonly string[]).includes(stem)
+    ? (stem as SddAgentName)
+    : undefined;
+}
+
+export function mergePlatformMarkdownOrAgent(
+  platform: AgentPlatform,
+  context: PlatformContentContext & { readonly existingContent: string },
+): PlatformPreparedContent {
+  const agent = extractSddAgentName(platform, context.entry.projectRel);
+  if (agent !== undefined) {
+    return mergeCollidingSddAgent({
+      platform,
+      agent,
+      filePath: context.entry.projectRel,
+      templateContent: context.templateContent,
+      existingContent: context.existingContent,
+    });
+  }
+
+  return mergeMarkdownEntryOrRule({
+    filePath: context.entry.projectRel,
+    platform,
+    templateContent: context.templateContent,
+    existingContent: context.existingContent,
+  });
+}
+
+export function dispatchPlatformPrepare(
+  context: PlatformContentContext,
+  mergeContent: (
+    ctx: PlatformContentContext & { readonly existingContent: string },
+  ) => PlatformPreparedContent,
+  overwritePrepare: (
+    ctx: PlatformContentContext,
+  ) => PlatformPreparedContent = prepareMarkdownContent,
+): PlatformPreparedContent {
+  if (context.action === "merge" && context.existingContent !== undefined) {
+    return mergeContent({
+      ...context,
+      existingContent: context.existingContent,
+    });
+  }
+  return overwritePrepare(context);
 }
