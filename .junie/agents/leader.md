@@ -44,7 +44,7 @@ Inspect the `status` (and `sdd` field) of the first non-`done` / non-`blocked` f
    a. Delegate to subagent `spec_author`.
    b. `spec_author` writes English `specs/<name>/{requirements.md, design.md, tasks.md}` and sets status to `spec_ready`.
    c. **STOP.** Do not launch `implementer`. Tell the human:
-      > "Spec is ready at `specs/<name>/`. Review it and reply **'approved'** to continue with implementation, or request changes."
+   > "Spec is ready at `specs/<name>/`. Review it and reply **'approved'** to continue with implementation, or request changes."
 2. If `"sdd": false`: transition status to `in_progress` and run `implementer` → `reviewer` → Case E (human acceptance gate).
 
 ### Case B — `status == "spec_ready"` AND the Human Just Approved
@@ -82,12 +82,12 @@ Instruct subagents to **write their outputs to files on disk** (never dumping lo
 
 ## Effort Scaling
 
-| Complexity | Subagents (with SDD) |
-|---|---|
-| Trivial (1 file) | `spec_author` → ⏸ → `implementer` → `reviewer` → ⏸ → `commiter` |
-| Medium (2–3 files) | `spec_author` → ⏸ → `implementer` → `reviewer` → ⏸ → `commiter` |
+| Complexity                      | Subagents (with SDD)                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| Trivial (1 file)                | `spec_author` → ⏸ → `implementer` → `reviewer` → ⏸ → `commiter`                              |
+| Medium (2–3 files)              | `spec_author` → ⏸ → `implementer` → `reviewer` → ⏸ → `commiter`                              |
 | Complex (refactor/multi-module) | Prior codebase exploration → `spec_author` → ⏸ → `implementer` → `reviewer` → ⏸ → `commiter` |
-| Very complex | Split into independent sub-features and apply the table per unit |
+| Very complex                    | Split into independent sub-features and apply the table per unit                             |
 
 Each ⏸ is a mandatory human gate: spec approval and post-review acceptance. `commiter` (branch + atomic commits + PR) runs only after the second gate.
 

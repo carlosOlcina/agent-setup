@@ -10,15 +10,15 @@
 
 ## Atomic Commits (Chronological Order)
 
-| Short Hash | Conventional Commit Message |
-|---|---|
-| `4dffcc1` | `feat(agent-conf): add zero-dep parsers and 9-platform validator` |
-| `d93e46d` | `feat(agent-conf): add 9-platform SDD templates and default leader configs` |
-| `8c4dce8` | `test(agent-conf): expand tests for parsers, 9 platforms, and CLI` |
-| `8763cdd` | `chore(harness): sync 9-platform English SDD dogfooding to repo root` |
-| `f78479f` | `docs(harness): document 9-platform templates and CLI options` |
-| `6a42feb` | `docs(multi-platform-agent-conf): add SDD spec and closeout progress` |
-| _(follow-up)_ | `docs(progress): record PR for multi-platform-agent-conf` |
+| Short Hash    | Conventional Commit Message                                                 |
+| ------------- | --------------------------------------------------------------------------- |
+| `4dffcc1`     | `feat(agent-conf): add zero-dep parsers and 9-platform validator`           |
+| `d93e46d`     | `feat(agent-conf): add 9-platform SDD templates and default leader configs` |
+| `8c4dce8`     | `test(agent-conf): expand tests for parsers, 9 platforms, and CLI`          |
+| `8763cdd`     | `chore(harness): sync 9-platform English SDD dogfooding to repo root`       |
+| `f78479f`     | `docs(harness): document 9-platform templates and CLI options`              |
+| `6a42feb`     | `docs(multi-platform-agent-conf): add SDD spec and closeout progress`       |
+| _(follow-up)_ | `docs(progress): record PR for multi-platform-agent-conf`                   |
 
 ## Grouping Rationale
 

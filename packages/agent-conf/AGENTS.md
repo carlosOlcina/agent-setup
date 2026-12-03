@@ -14,26 +14,26 @@
 
 ## 2. Repository Map
 
-| File / Directory | Purpose | When to Read |
-|---|---|---|
-| `feature_list.json` | Task backlog with status (`pending` / `spec_ready` / `in_progress` / `done` / `blocked`) | Always, at session start |
-| `progress/current.md` | Live state of the active session | Always, at session start |
-| `progress/history.md` | Append-only log of closed sessions | When historical context is needed |
-| `specs/<feature>/` | `requirements.md` + `design.md` + `tasks.md` (Kiro-style) | Before implementing any `"sdd": true` feature |
-| `docs/architecture.md` | Project architecture, module/layer layout, and quality standards | Before designing or implementing |
-| `docs/conventions.md` | Style, naming, structure, error-handling, and testing conventions | Before writing code |
-| `docs/specs.md` | SDD workflow: strict English EARS notation, the 3 spec files, human gates, and PR closeout | Before authoring or reviewing a spec |
-| `docs/verification.md` | Exact verification commands and requirement traceability rules | Before declaring any task `done` |
-| `CHECKPOINTS.md` | Objective C1–C6 criteria for a healthy final state | For self-check and review |
-| `.agents/agents/` and `.agents/rules/` | Unified Antigravity and universal `.agents` standard (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`, plus always-on `sdd-leader.md`) | When orchestrating work in Antigravity or `.agents`-compatible tools |
-| `.claude/agents/`, `.claude/settings.json`, and `CLAUDE.md` | Claude Code subagent configuration, default `leader` setting, and entry import | When orchestrating work in Claude Code |
-| `.codex/config.toml` and `.codex/agents/` | OpenAI Codex multi-agent configuration and subagents | When orchestrating work in OpenAI Codex |
-| `.gemini/settings.json`, `.gemini/agents/`, and `GEMINI.md` | Gemini CLI context configuration, subagents, and default `leader` entry instruction | When orchestrating work in Gemini CLI |
-| `.opencode/opencode.json` and `.opencode/agents/` | OpenCode V2 default `leader` setting and permission-scoped agents | When orchestrating work in OpenCode |
-| `.dsh/package.json` and `.dsh/cordis.patch.yml` | DeepSeek Harness Cordis bundle overriding default preset to `leader` and registering the 5 SDD presets | When orchestrating work in DeepSeek Harness |
-| `.junie/config.json`, `.junie/rules/`, and `.junie/agents/` | JetBrains Junie configuration, default `leader` rule, and subagents | When orchestrating work in JetBrains Junie |
-| `.cursor/rules/` and `.cursor/agents/` | Cursor always-on `leader` rule (`sdd-leader.mdc`) and subagents | When orchestrating work in Cursor |
-| `.github/copilot-instructions.md` and `.github/agents/` | GitHub Copilot default `leader` instructions and `.agent.md` subagents | When orchestrating work in GitHub Copilot |
+| File / Directory                                            | Purpose                                                                                                                                               | When to Read                                                         |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `feature_list.json`                                         | Task backlog with status (`pending` / `spec_ready` / `in_progress` / `done` / `blocked`)                                                              | Always, at session start                                             |
+| `progress/current.md`                                       | Live state of the active session                                                                                                                      | Always, at session start                                             |
+| `progress/history.md`                                       | Append-only log of closed sessions                                                                                                                    | When historical context is needed                                    |
+| `specs/<feature>/`                                          | `requirements.md` + `design.md` + `tasks.md` (Kiro-style)                                                                                             | Before implementing any `"sdd": true` feature                        |
+| `docs/architecture.md`                                      | Project architecture, module/layer layout, and quality standards                                                                                      | Before designing or implementing                                     |
+| `docs/conventions.md`                                       | Style, naming, structure, error-handling, and testing conventions                                                                                     | Before writing code                                                  |
+| `docs/specs.md`                                             | SDD workflow: strict English EARS notation, the 3 spec files, human gates, and PR closeout                                                            | Before authoring or reviewing a spec                                 |
+| `docs/verification.md`                                      | Exact verification commands and requirement traceability rules                                                                                        | Before declaring any task `done`                                     |
+| `CHECKPOINTS.md`                                            | Objective C1–C6 criteria for a healthy final state                                                                                                    | For self-check and review                                            |
+| `.agents/agents/` and `.agents/rules/`                      | Unified Antigravity and universal `.agents` standard (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`, plus always-on `sdd-leader.md`) | When orchestrating work in Antigravity or `.agents`-compatible tools |
+| `.claude/agents/`, `.claude/settings.json`, and `CLAUDE.md` | Claude Code subagent configuration, default `leader` setting, and entry import                                                                        | When orchestrating work in Claude Code                               |
+| `.codex/config.toml` and `.codex/agents/`                   | OpenAI Codex multi-agent configuration and subagents                                                                                                  | When orchestrating work in OpenAI Codex                              |
+| `.gemini/settings.json`, `.gemini/agents/`, and `GEMINI.md` | Gemini CLI context configuration, subagents, and default `leader` entry instruction                                                                   | When orchestrating work in Gemini CLI                                |
+| `.opencode/opencode.json` and `.opencode/agents/`           | OpenCode V2 default `leader` setting and permission-scoped agents                                                                                     | When orchestrating work in OpenCode                                  |
+| `.dsh/package.json` and `.dsh/cordis.patch.yml`             | DeepSeek Harness Cordis bundle overriding default preset to `leader` and registering the 5 SDD presets                                                | When orchestrating work in DeepSeek Harness                          |
+| `.junie/config.json`, `.junie/rules/`, and `.junie/agents/` | JetBrains Junie configuration, default `leader` rule, and subagents                                                                                   | When orchestrating work in JetBrains Junie                           |
+| `.cursor/rules/` and `.cursor/agents/`                      | Cursor always-on `leader` rule (`sdd-leader.mdc`) and subagents                                                                                       | When orchestrating work in Cursor                                    |
+| `.github/copilot-instructions.md` and `.github/agents/`     | GitHub Copilot default `leader` instructions and `.agent.md` subagents                                                                                | When orchestrating work in GitHub Copilot                            |
 
 Consult `docs/architecture.md` for the concrete module, package, and layer layout of this project.
 
