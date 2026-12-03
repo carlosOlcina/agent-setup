@@ -28,10 +28,19 @@ export type {
   PlannedFileOperation,
 } from "./harness.interface.js";
 export type {
+  ConfigConflictItem,
+  ConfigConflictKind,
+  StructuredParseError,
+  StructuredParseResult,
+} from "./merge.interface.js";
+export type {
   AgentPlatform,
+  PlatformAuxiliaryContext,
+  PlatformAuxiliaryFilePlan,
   PlatformContentContext,
   PlatformInstallStrategyRegistry,
   PlatformMetadata,
+  PlatformPreparedContent,
   PlatformStrategy,
   PlatformTemplateEntry,
   SddAgentName,

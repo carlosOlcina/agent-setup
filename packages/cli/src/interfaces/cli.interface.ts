@@ -13,6 +13,7 @@ export interface ParsedCliArgs {
   readonly validate: boolean;
   readonly overwrite: boolean;
   readonly skipExisting: boolean;
+  readonly merge: boolean;
   readonly rootDir: string;
   readonly platforms?: readonly AgentPlatform[];
 }
