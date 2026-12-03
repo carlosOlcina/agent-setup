@@ -47,6 +47,21 @@
         "Synchronize all 9 dot-prefixed platform configurations (.agents/, .claude/, .codex/, .gemini/, .opencode/, .dsh/, .junie/, .cursor/, .github/) and root entry files (AGENTS.md preserving the Turborepo managed block, CLAUDE.md, GEMINI.md) in the root of Olcina-IA with full canonical parity against packages/agent-conf, updating docs/architecture.md and packages/agent-conf/README.md accordingly.",
         "Add automated tests in packages/agent-conf covering every new requirement (happy paths, syntax/contract/default-agent/role-tool error paths, project-mode platform detection/filtering, and full Olcina-IA dogfooding validation) with pnpm lint, pnpm check-types, pnpm test, and pnpm build all green."
       ]
+    },
+    {
+      "name": "interactive-cli",
+      "title": "Public interactive SDD harness CLI package (olcina-ia) in packages/cli",
+      "description": "Create a publishable public npm CLI package in packages/cli (provisionally named olcina-ia with binaries olcina-ia and olcina, explicitly documented as provisional and likely to change) powered by @clack/prompts and picocolors with a colored TUI inspired by create-vite and skills.sh. Provide interactive multi-platform selection across all 9 SDD agent platforms (10 tools), project and adapter configuration resolving {{...}} placeholders with stack/command auto-detection, safe file conflict handling preserving <!-- BEGIN:... --> managed blocks, post-setup SDD harness validation, non-interactive flags and subcommands (init, add, validate), and self-contained npm packaging that bundles canonical templates and validator logic from @repo/agent-conf at build time while keeping packages/agent-conf internal, zero-dependency, and read-only.",
+      "sdd": true,
+      "status": "done",
+      "acceptance_criteria": [
+        "Create a public workspace package at packages/cli configured for npm publication (private: false, provisional package name \"olcina-ia\" with bin commands \"olcina-ia\" and \"olcina\" documented as subject to rename, publishConfig.access: \"public\", files whitelist, engines, keywords, README.md, and LICENSE) while keeping packages/agent-conf (@repo/agent-conf) strictly internal, zero-runtime-dependency, and read-only.",
+        "Depend exclusively on @clack/prompts and picocolors as runtime dependencies (zero workspace:* runtime dependencies), bundling or packaging canonical SDD templates and @repo/agent-conf validation logic during build so the packed npm tarball runs standalone without accessing the monorepo.",
+        "Provide an interactive English TUI built with @clack/prompts and picocolors inspired by create-vite and skills.sh, featuring a styled colored header banner, clean CTRL+C cancellation handling, visual spinners, summary notes, and colored validation/completion output.",
+        "Support interactive selection of target directory, multi-select of any subset (or all) of the 9 supported AI agent platforms (10 tools: Antigravity/.agents, Claude Code, OpenAI Codex, Gemini CLI, OpenCode, DeepSeek Harness, JetBrains Junie, Cursor, GitHub Copilot) with existing-platform detection hints, interactive project/adapter configuration resolving {{...}} placeholders (with auto-detected stack and verification commands from project files), conflict resolution preserving <!-- BEGIN:... --> to <!-- END:... --> managed blocks (such as Turborepo in AGENTS.md), and optional post-install harness validation.",
+        "Support non-interactive subcommands and CLI flags (init, add, validate, --root, --platforms <csv>, --yes, --overwrite, --skip-existing, --dry-run, --no-validate, --json, --help, --version) and export a typed programmatic API from packages/cli.",
+        "Verify packages/cli with comprehensive automated tests (including interactive prompt flow orchestration, multi-platform generation, placeholder resolution, managed-block preservation, validation integration, non-interactive flags, and standalone npm pack / packed execution tests) and update docs/architecture.md while keeping pnpm lint, pnpm check-types, pnpm test, and pnpm build all green."
+      ]
     }
   ]
 }

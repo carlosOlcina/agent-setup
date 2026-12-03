@@ -1,0 +1,63 @@
+{
+  "name": "olcina-ia",
+  "version": "0.1.0",
+  "description": "Interactive multi-platform Spec Driven Development (SDD) harness CLI and library (provisional package name).",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "sdd",
+    "spec-driven-development",
+    "ai-agents",
+    "cli",
+    "harness",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini",
+    "opencode",
+    "copilot",
+    "antigravity",
+    "junie",
+    "deepseek"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "olcina-ia": "./dist/cli.js",
+    "olcina": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@repo/agent-conf": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "26.4.1",
+    "eslint": "10.9.1",
+    "typescript": "7.0.2"
+  }
+}

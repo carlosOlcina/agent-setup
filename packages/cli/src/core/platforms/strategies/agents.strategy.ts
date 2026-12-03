@@ -1,0 +1,23 @@
+import type { PlatformStrategy } from "../../../interfaces/index.js";
+import {
+  buildStandardPlatformEntries,
+  prepareMarkdownContent,
+} from "../shared.js";
+
+export const agentsStrategy: PlatformStrategy = {
+  id: "agents",
+  metadata: {
+    id: "agents",
+    label: "Antigravity & Universal .agents",
+    toolsSummary: "Antigravity and universal .agents standard (.agents/)",
+    projectDir: ".agents",
+  },
+  getTemplateEntries: () =>
+    buildStandardPlatformEntries("agents", [
+      {
+        templateRel: "agents/rules/sdd-leader.md",
+        projectRel: ".agents/rules/sdd-leader.md",
+      },
+    ]),
+  prepareContent: prepareMarkdownContent,
+};
