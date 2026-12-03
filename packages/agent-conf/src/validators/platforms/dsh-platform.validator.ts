@@ -233,6 +233,8 @@ export function validateDshPlatform(
 
   const seenPresetIds = new Set<string>();
   const signatures: ParsedAgentSignature[] = [];
+  const allowCustomEntries =
+    ctx.mode === "project" && ctx.canonicalTemplateRoot === undefined;
 
   for (const entry of insertEntries) {
     if (
@@ -243,12 +245,19 @@ export function validateDshPlatform(
     }
 
     if (entry.name !== PRESET_PLUGIN) {
-      ctx.issues.push({
-        code: "AGENT_UNEXPECTED_FILE",
-        severity: "error",
-        message: `Unexpected DeepSeek Harness Cordis insert entry "${String(entry.name)}"; only "${PRESET_REGISTRY_PLUGIN}" and the 5 SDD "${PRESET_PLUGIN}" entries are permitted.`,
-        filePath: patchPath,
-      });
+      const entryId = typeof entry.id === "string" ? entry.id : "";
+      if (
+        !allowCustomEntries ||
+        entryId === "secure-auditer" ||
+        entryId === "skill-generator"
+      ) {
+        ctx.issues.push({
+          code: "AGENT_UNEXPECTED_FILE",
+          severity: "error",
+          message: `Unexpected DeepSeek Harness Cordis insert entry "${String(entry.name)}"; only "${PRESET_REGISTRY_PLUGIN}" and the 5 SDD "${PRESET_PLUGIN}" entries are permitted.`,
+          filePath: patchPath,
+        });
+      }
       continue;
     }
 
@@ -276,12 +285,18 @@ export function validateDshPlatform(
 
     const mappedAgent = AGENT_BY_DSH_PRESET_ID[presetId];
     if (mappedAgent === undefined) {
-      ctx.issues.push({
-        code: "AGENT_UNEXPECTED_FILE",
-        severity: "error",
-        message: `Unexpected DeepSeek Harness preset id "${presetId}"; only the 5 pure SDD presets are permitted.`,
-        filePath: patchPath,
-      });
+      if (
+        !allowCustomEntries ||
+        presetId === "secure-auditer" ||
+        presetId === "skill-generator"
+      ) {
+        ctx.issues.push({
+          code: "AGENT_UNEXPECTED_FILE",
+          severity: "error",
+          message: `Unexpected DeepSeek Harness preset id "${presetId}"; only the 5 pure SDD presets are permitted.`,
+          filePath: patchPath,
+        });
+      }
       continue;
     }
 
