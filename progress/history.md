@@ -5,7 +5,6 @@
 
 ---
 
-
 ## 2026-11-25 — Feature `agent-conf` (`done`)
 
 - **Spec:** `specs/agent-conf/{requirements.md, design.md, tasks.md}` (`R1`–`R20` in strict English EARS; tasks `T1`–`T9` all `[x]`).
@@ -15,7 +14,6 @@
   - Applied English dogfooding at the root of `Olcina-IA` (preserving the Turborepo managed block in `AGENTS.md`, removing excluded agents `secure-auditer` and `skill-generator`, migrating root `docs/` and `feature_list.json` description to English, and verifying canonical parity against `packages/agent-conf`).
 - **Review & Sign-off:** `reviewer` issued `APPROVED` (`progress/review_agent-conf.md`), human accepted, and feature transitioned to `"status": "done"` in `feature_list.json`.
 - **Reports:** `progress/impl_agent-conf.md`, `progress/review_agent-conf.md`.
-
 
 ## 2026-11-30 — Feature `multi-platform-agent-conf` (`done`)
 
@@ -28,7 +26,6 @@
 - **Review & Sign-off:** `reviewer` issued `APPROVED` (`progress/review_multi-platform-agent-conf.md`), human accepted at Gate 2, and feature transitioned to `"status": "done"` in `feature_list.json`.
 - **Reports:** `progress/impl_multi-platform-agent-conf.md`, `progress/review_multi-platform-agent-conf.md`.
 
-
 ## 2026-12-02 — Feature `interactive-cli` (`done`)
 
 - **Spec:** `specs/interactive-cli/{requirements.md, design.md, tasks.md}` (`R1`–`R31` in strict English EARS; tasks `T1`–`T15` all `[x]`).
@@ -38,3 +35,14 @@
   - Enforced SOLID modular decomposition across `packages/cli/src/` with isolated `interfaces/*.interface.ts` contracts, `const/*.const.ts` constants, `errors/*.error.ts` custom errors, shared `core/fs.util.ts`, and a `Map`-backed per-platform Strategy registry (`core/platforms/`) supporting safe JSON settings merges on overwrite, verified by 33 passing automated tests across 9 suites (including `modularity.test.ts`, `platform-strategies.test.ts`, and standalone `pack-standalone.test.ts`) alongside updated `docs/architecture.md` and `docs/conventions.md`.
 - **Review & Sign-off:** `reviewer` issued `APPROVED` (`progress/review_interactive-cli.md`), human accepted at Gate 2, and feature transitioned to `"status": "done"` in `feature_list.json`.
 - **Reports:** `progress/impl_interactive-cli.md`, `progress/review_interactive-cli.md`.
+
+## 2026-12-03 — Feature `client-config-merge` (`done`)
+
+- **Spec:** `specs/client-config-merge/{requirements.md, design.md, tasks.md}` (`R1`–`R19` in strict English EARS; tasks `T1`–`T10` all `[x]`).
+- **Delivered:**
+  - Extended `ConflictPolicy`, `PlannedFileAction`, `HarnessInstallPlan.counts`, `parseCliArgs`, `HELP_TEXT`, `resolveConflicts`, and `formatPlanSummary` in `packages/cli` (`olcina-ia`) to support `--merge` (mutually exclusive with `--overwrite` and `--skip-existing`, rejected on `validate` with exit code `2`) and default omitted `conflictPolicy` to non-destructive `"merge"` across `init`, `add`, interactive conflict resolution, and programmatic APIs.
+  - Extended `PlatformStrategy` (`mergeContent` and `inspectAuxiliaryFiles`) across all nine platform strategy modules (`agents`, `claude`, `codex`, `gemini`, `opencode`, `dsh`, `junie`, `cursor`, `github`) and created modular merge/collision utilities (`core/merge/*`, `validator/parsers.ts`, `core/plan-paths.util.ts`) to deep-merge JSON, TOML (`.codex/config.toml`), YAML (`.dsh/cordis.patch.yml`), YAML frontmatter, and Markdown/MDC files while preserving existing client keys, custom tables/arrays/presets, `<!-- BEGIN:... -->` managed blocks, custom client agents, `.github/workflows/*`, and existing root `.claude.json` without creating `.claude.json` when absent.
+  - Implemented fail-fast pre-write conflict aggregation via `ConfigConflictError` (`errors/config-conflict.error.ts`, mapped to CLI exit code `1` without stack traces) aborting with zero disk mutations on `agent_collision`, `malformed_config`, or `setting_conflict`, and updated `@repo/agent-conf` (`packages/agent-conf/src/validators/platforms/{shared.ts,dsh-platform.validator.ts}`) `project`-mode validation without `canonicalTemplateRoot` to allow non-conflicting custom client agents and Cordis entries while keeping `@repo/agent-conf` private, zero-dependency, and read-only.
+  - Verified with `41/41` passing tests across `10` suites in `packages/cli` (including `client-merge.test.ts`, `modularity.test.ts`, `programmatic-api.test.ts`, `cli-commands.test.ts`, `platform-strategies.test.ts`, `installer-managed-blocks.test.ts`, `interactive-flow.test.ts`, and `pack-standalone.test.ts`), updated `packages/agent-conf/tests/agents-validation.test.ts`, updated `docs/architecture.md` and `packages/cli/README.md`, and canonical Olcina-IA validation (`Checked files: 75 | Errors: 0 | Warnings: 0`).
+- **Review & Sign-off:** `reviewer` issued `APPROVED` (`progress/review_client-config-merge.md`), human accepted at Gate 2, and feature transitioned to `"status": "done"` in `feature_list.json`.
+- **Reports:** `progress/impl_client-config-merge.md`, `progress/review_client-config-merge.md`.
