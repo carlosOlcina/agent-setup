@@ -16,6 +16,7 @@ import {
 import {
   createValidTemplateFixture,
   PACKAGE_ROOT,
+  readFixtureFile,
   removeTempDir,
   writeFixtureFile,
 } from "./helpers.ts";
@@ -27,6 +28,7 @@ describe("packages/agent-conf static multi-platform templates and package contra
     ) as Record<string, unknown>;
 
     assert.equal(pkgJson.name, "@repo/agent-conf");
+    assert.equal(pkgJson.private, true);
     assert.equal(pkgJson.dependencies, undefined);
     assert.deepEqual(pkgJson.bin, {
       "agent-conf-validate": "./dist/cli.js",
@@ -179,7 +181,7 @@ describe("packages/agent-conf static multi-platform templates and package contra
       writeFixtureFile(
         fixture,
         "cursor/rules/sdd-leader.mdc",
-        `${fs.readFileSync(path.join(fixture, "cursor/rules/sdd-leader.mdc"), "utf8")}\nReglas del proyecto en español.\n`,
+        `${readFixtureFile(fixture, "cursor/rules/sdd-leader.mdc")}\nReglas del proyecto en español.\n`,
       );
       writeFixtureFile(
         fixture,
