@@ -10,7 +10,7 @@ import {
   planHarnessInstallation,
   preserveManagedBlocks,
   validateProjectHarness,
-} from "olcina-ia";
+} from "@carlos-olcina/ia";
 import {
   createTempDir,
   readFixtureFile,

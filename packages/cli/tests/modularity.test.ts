@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
-import * as olcinaApi from "olcina-ia";
+import * as olcinaApi from "@carlos-olcina/ia";
 import {
   type InterfaceDeclaration,
   type Node,
@@ -499,7 +499,7 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
     ] as const) {
       assert.ok(
         symbol in olcinaApi,
-        `Expected public export "${symbol}" from olcina-ia.`,
+        `Expected public export "${symbol}" from @carlos-olcina/ia.`,
       );
     }
   });

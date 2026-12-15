@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { AGENT_PLATFORMS, PACKAGE_NAME } from "olcina-ia";
+import { AGENT_PLATFORMS, PACKAGE_NAME } from "@carlos-olcina/ia";
 import { AGENT_CONF_ROOT, CLI_PACKAGE_ROOT, REPO_ROOT } from "./helpers.ts";
 
 function collectDistFiles(
@@ -35,11 +35,13 @@ function collectDistFiles(
 }
 
 describe("packages/cli public package contract and workspace boundaries", () => {
-  it("declares public npm package metadata with provisional olcina-ia naming, MIT license, and exclusive runtime deps (R1, R2)", () => {
+  it("declares public npm package metadata with scoped @carlos-olcina/ia naming, MIT license, and exclusive runtime deps (R1, R2, R3, R4, R5, R11, R12, R13)", () => {
     const cliPkg = JSON.parse(
       fs.readFileSync(path.join(CLI_PACKAGE_ROOT, "package.json"), "utf8"),
     ) as {
       name?: string;
+      version?: string;
+      description?: string;
       private?: boolean;
       type?: string;
       license?: string;
@@ -53,8 +55,12 @@ describe("packages/cli public package contract and workspace boundaries", () => 
       devDependencies?: Record<string, string>;
     };
 
-    assert.equal(cliPkg.name, "olcina-ia");
-    assert.equal(PACKAGE_NAME, "olcina-ia");
+    assert.equal(cliPkg.name, "@carlos-olcina/ia");
+    assert.equal(PACKAGE_NAME, "@carlos-olcina/ia");
+    assert.equal(cliPkg.version, "0.1.0");
+    assert.doesNotMatch(cliPkg.description ?? "", /\bprovisional\b/i);
+    assert.match(cliPkg.description ?? "", /\bolcina-ia\b/);
+    assert.match(cliPkg.description ?? "", /\bolcina\b/);
     assert.equal(cliPkg.private, false);
     assert.equal(cliPkg.type, "module");
     assert.equal(cliPkg.license, "MIT");
@@ -83,13 +89,39 @@ describe("packages/cli public package contract and workspace boundaries", () => 
 
     assert.equal(cliPkg.devDependencies?.["@repo/agent-conf"], "workspace:*");
 
+    const tsConfig = JSON.parse(
+      fs.readFileSync(path.join(CLI_PACKAGE_ROOT, "tsconfig.json"), "utf8"),
+    ) as { compilerOptions?: { paths?: Record<string, string[]> } };
+    assert.deepEqual(tsConfig.compilerOptions?.paths?.["@carlos-olcina/ia"], [
+      "./src/index.ts",
+    ]);
+    assert.equal(
+      tsConfig.compilerOptions?.paths?.["olcina-ia"],
+      undefined,
+      "Legacy olcina-ia path alias must be removed from tsconfig.json",
+    );
+
+    const buildScript = fs.readFileSync(
+      path.join(CLI_PACKAGE_ROOT, "scripts/build.mjs"),
+      "utf8",
+    );
+    assert.match(buildScript, /Built @carlos-olcina\/ia:/);
+
     const readme = fs.readFileSync(
       path.join(CLI_PACKAGE_ROOT, "README.md"),
       "utf8",
     );
-    assert.match(readme, /\bprovisional\b/i);
+    assert.doesNotMatch(readme, /\bprovisional\b/i);
+    assert.match(readme, /@carlos-olcina\/ia/);
+    assert.match(readme, /npx @carlos-olcina\/ia init/);
+    assert.match(readme, /npm install -g @carlos-olcina\/ia/);
+    assert.match(readme, /from "@carlos-olcina\/ia"/);
     assert.match(readme, /\bolcina-ia\b/);
     assert.match(readme, /\bolcina\b/);
+    assert.match(readme, /@repo\/agent-conf/);
+    assert.match(readme, /strictly private/i);
+    assert.match(readme, /zero-runtime-dependency/i);
+    assert.match(readme, /read-only/i);
 
     const license = fs.readFileSync(
       path.join(CLI_PACKAGE_ROOT, "LICENSE"),
@@ -175,17 +207,76 @@ describe("packages/cli public package contract and workspace boundaries", () => 
     }
   });
 
-  it("documents packages/cli (olcina-ia provisional name) and bundling boundary in English in root docs/architecture.md (R19)", () => {
+  it("documents packages/cli (@carlos-olcina/ia) and bundling boundary in English in root docs/architecture.md without stale active references (R14, R18)", () => {
     const archDoc = fs.readFileSync(
       path.join(REPO_ROOT, "docs/architecture.md"),
       "utf8",
     );
     assert.match(archDoc, /packages\/cli/);
+    assert.match(archDoc, /@carlos-olcina\/ia/);
     assert.match(archDoc, /\bolcina-ia\b/);
-    assert.match(archDoc, /provisional/i);
+    assert.match(archDoc, /\bolcina\b/);
+    assert.doesNotMatch(archDoc, /\bprovisional\b/i);
+    assert.match(archDoc, /@repo\/agent-conf/);
+    assert.match(archDoc, /private:\s*true/i);
+    assert.match(archDoc, /zero-runtime-dependency/i);
+    assert.match(archDoc, /read-only/i);
     assert.match(archDoc, /dist\/templates\//);
     assert.match(archDoc, /dist\/vendor\/agent-conf\//);
     assert.match(archDoc, /@clack\/prompts/);
     assert.match(archDoc, /picocolors/);
+
+    const oldPkg = `${"olcina"}-ia`;
+    const stalePkgPatterns = [
+      new RegExp(`from\\s+["']${oldPkg}["']`),
+      new RegExp(`PACKAGE_NAME\\s*=\\s*["']${oldPkg}["']`),
+      new RegExp(`Built\\s+${oldPkg}:`),
+      new RegExp(`(?:npx|npm\\s+install\\s+-g)\\s+${oldPkg}\\b`),
+      new RegExp(`${oldPkg}\\s+(?:init|add)\\s+(?:complete|\\(dry-run\\))`),
+      new RegExp(`Expected public export .* from ${oldPkg}`),
+      new RegExp(`node_modules["',\\s/]+${oldPkg}`),
+      new RegExp(`(?:name|packedPkg\\.name)[^\\n]{0,30}["']${oldPkg}["']`),
+    ];
+    const provisionalPattern = new RegExp(`\\b${"provi"}sional\\b`, "i");
+    const bareScopedCmdPattern = new RegExp(
+      `(?<!npx\\s)@carlos-olcina/ia\\s+(?:\\[init\\|add\\|validate\\]|init\\b|add\\b|validate\\b)`,
+    );
+
+    const activeNonTestFiles = [
+      path.join(CLI_PACKAGE_ROOT, "package.json"),
+      path.join(CLI_PACKAGE_ROOT, "tsconfig.json"),
+      path.join(CLI_PACKAGE_ROOT, "scripts/build.mjs"),
+      path.join(CLI_PACKAGE_ROOT, "README.md"),
+      path.join(REPO_ROOT, "docs/architecture.md"),
+      ...collectDistFiles(path.join(CLI_PACKAGE_ROOT, "src"), new Set()),
+    ];
+    const activeTestFiles = collectDistFiles(
+      path.join(CLI_PACKAGE_ROOT, "tests"),
+      new Set(),
+    );
+
+    for (const filePath of [...activeNonTestFiles, ...activeTestFiles]) {
+      const content = fs.readFileSync(filePath, "utf8");
+      const rel = path.relative(REPO_ROOT, filePath).split(path.sep).join("/");
+      for (const pattern of stalePkgPatterns) {
+        assert.doesNotMatch(
+          content,
+          pattern,
+          `Stale package-name reference (${pattern.source}) found in ${rel}`,
+        );
+      }
+      if (!activeTestFiles.includes(filePath)) {
+        assert.doesNotMatch(
+          content,
+          provisionalPattern,
+          `Stale provisional wording found in ${rel}`,
+        );
+        assert.doesNotMatch(
+          content,
+          bareScopedCmdPattern,
+          `Bare scoped command found in ${rel}`,
+        );
+      }
+    }
   });
 });

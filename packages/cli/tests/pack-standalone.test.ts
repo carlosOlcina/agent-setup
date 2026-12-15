@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import process from "node:process";
 import { describe, it } from "node:test";
-import type { HarnessOperationResult, ValidationResult } from "olcina-ia";
+import type { HarnessOperationResult, ValidationResult } from "@carlos-olcina/ia";
 import {
   CLI_PACKAGE_ROOT,
   createTempDir,
@@ -107,7 +107,7 @@ function runNpmPack(packDir: string, cwd: string): SpawnSyncReturns<string> {
 }
 
 describe("standalone npm pack tarball execution outside the monorepo", () => {
-  it("packs olcina-ia and executes both CLI binaries and programmatic API outside the monorepo with exclusively @clack/prompts and picocolors (R1, R2, R3, R4, R14, R15, R18, R20)", () => {
+  it("packs @carlos-olcina/ia and executes both CLI binaries and programmatic API outside the monorepo with exclusively @clack/prompts and picocolors (R1, R2, R16)", () => {
     const packDir = createTempDir("olcina-npm-pack-");
     const isolatedDir = createTempDir("olcina-standalone-host-");
     const targetRepoCli = createTempDir("olcina-standalone-repo-cli-");
@@ -124,10 +124,18 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
       const tgzName = fs
         .readdirSync(packDir)
         .find((entry) => entry.endsWith(".tgz"));
-      assert.ok(tgzName, "Expected .tgz tarball produced by npm pack");
+      assert.equal(
+        tgzName,
+        "carlos-olcina-ia-0.1.0.tgz",
+        "Expected scoped tarball carlos-olcina-ia-0.1.0.tgz produced by npm pack",
+      );
 
       const isolatedNodeModules = path.join(isolatedDir, "node_modules");
-      const unpackedPkgDir = path.join(isolatedNodeModules, "olcina-ia");
+      const unpackedPkgDir = path.join(
+        isolatedNodeModules,
+        "@carlos-olcina",
+        "ia",
+      );
       fs.mkdirSync(unpackedPkgDir, { recursive: true });
 
       const tarProc = spawnSync(
@@ -151,13 +159,17 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
         fs.readFileSync(path.join(unpackedPkgDir, "package.json"), "utf8"),
       ) as {
         name?: string;
+        version?: string;
         private?: boolean;
+        publishConfig?: { access?: string };
         bin?: Record<string, string>;
         dependencies?: Record<string, string>;
       };
 
-      assert.equal(packedPkg.name, "olcina-ia");
+      assert.equal(packedPkg.name, "@carlos-olcina/ia");
+      assert.equal(packedPkg.version, "0.1.0");
       assert.equal(packedPkg.private, false);
+      assert.equal(packedPkg.publishConfig?.access, "public");
       assert.deepEqual(Object.keys(packedPkg.dependencies ?? {}).sort(), [
         "@clack/prompts",
         "picocolors",
@@ -267,9 +279,9 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
         "github",
       ]);
 
-      // Execute standalone programmatic ESM API imported from "olcina-ia" inside isolatedDir
+      // Execute standalone programmatic ESM API imported from "@carlos-olcina/ia" inside isolatedDir
       const apiRunnerScript = [
-        'import { initHarness, validateProjectHarness } from "olcina-ia";',
+        'import { initHarness, validateProjectHarness } from "@carlos-olcina/ia";',
         `const res = await initHarness({ rootDir: ${JSON.stringify(targetRepoApi)}, platforms: ["agents", "opencode", "dsh"] });`,
         `const val = validateProjectHarness({ rootDir: ${JSON.stringify(targetRepoApi)} });`,
         "process.stdout.write(JSON.stringify({ valid: Boolean(res.validation?.valid && val.valid), platforms: val.summary.checkedPlatforms }));",

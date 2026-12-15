@@ -17,7 +17,7 @@ import {
   type PlatformInstallStrategyRegistry,
   type PlatformStrategy,
   type PlatformTemplateEntry,
-} from "olcina-ia";
+} from "@carlos-olcina/ia";
 import {
   CLI_PACKAGE_ROOT,
   createTempDir,

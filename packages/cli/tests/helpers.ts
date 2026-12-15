@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
-import type { PromptAdapter, PromptOption } from "olcina-ia";
+import type { PromptAdapter, PromptOption } from "@carlos-olcina/ia";
 
 export const CLI_PACKAGE_ROOT = path.resolve(
   fileURLToPath(new URL("..", import.meta.url)),

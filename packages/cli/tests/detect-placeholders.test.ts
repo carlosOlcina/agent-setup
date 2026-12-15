@@ -9,7 +9,7 @@ import {
   renderTemplateString,
   TemplateResolutionError,
   validateVerificationCommand,
-} from "olcina-ia";
+} from "@carlos-olcina/ia";
 import {
   CLI_PACKAGE_ROOT,
   createTempDir,

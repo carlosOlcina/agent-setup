@@ -9,7 +9,7 @@ import {
   initHarness,
   planHarnessInstallation,
   validateProjectHarness,
-} from "olcina-ia";
+} from "@carlos-olcina/ia";
 import {
   createTempDir,
   readFixtureFile,

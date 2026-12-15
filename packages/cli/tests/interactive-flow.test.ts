@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { AGENT_PLATFORMS, runCli } from "olcina-ia";
+import { AGENT_PLATFORMS, runCli } from "@carlos-olcina/ia";
 import {
   CANCEL_TOKEN,
   createScriptedPromptAdapter,
@@ -92,7 +92,9 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
         /\u001b\[[0-9;]*m/g,
         "",
       );
-      assert.match(recorded.intros[0] ?? "", /olcina-ia/);
+      assert.match(recorded.intros[0] ?? "", /@carlos-olcina\/ia/);
+      assert.match(plainIntro, /@carlos-olcina\/ia\s+v\d+\.\d+\.\d+/);
+      assert.doesNotMatch(plainIntro, /provisional/i);
       assert.match(recorded.intros[0] ?? "", /\u001b\[/);
       assert.match(plainIntro, /Multi-Platform SDD Harness CLI/);
       assert.doesNotMatch(plainIntro, /Multi-Platform English SDD Harness CLI/);
@@ -183,6 +185,12 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
         ),
       );
       assert.equal(recorded.outros.length, 1);
+      const plainOutro = (recorded.outros[0] ?? "").replace(
+        /\u001b\[[0-9;]*m/g,
+        "",
+      );
+      assert.match(plainOutro, /`olcina-ia validate`/);
+      assert.doesNotMatch(plainOutro, /`@carlos-olcina\/ia validate`/);
 
       const finalAgents = readFixtureFile(targetDir, "AGENTS.md");
       assert.match(finalAgents, /<!-- BEGIN:turborepo-agent-rules -->/);
@@ -398,6 +406,35 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
         readFixtureFile(targetDir, "docs/architecture.md"),
         /Clean hexagonal service architecture for add workflow\./,
       );
+    } finally {
+      removeTempDir(targetDir);
+    }
+  });
+
+  it("uses olcina-ia validate hint in interactive validation-error outro (R9)", async () => {
+    const targetDir = createTempDir("olcina-tui-val-err-");
+    try {
+      writeFixtureFile(targetDir, "feature_list.json", "{ broken json");
+      const { adapter, recorded } = createScriptedPromptAdapter({
+        textAnswers: [targetDir],
+        multiselectAnswers: [["agents"]],
+        confirmAnswers: [false],
+        selectAnswers: ["skip"],
+      });
+
+      const outcome = await runCli(["init"], {
+        cwd: targetDir,
+        isTTY: true,
+        color: false,
+        promptAdapter: adapter,
+      });
+
+      assert.equal(outcome.exitCode, 1);
+      assert.equal(recorded.outros.length, 1);
+      const errOutro = recorded.outros[0] ?? "";
+      assert.match(errOutro, /@carlos-olcina\/ia finished with validation errors/);
+      assert.match(errOutro, /`olcina-ia validate`/);
+      assert.doesNotMatch(errOutro, /`@carlos-olcina\/ia validate`/);
     } finally {
       removeTempDir(targetDir);
     }

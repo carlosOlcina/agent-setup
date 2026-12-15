@@ -40,7 +40,7 @@ import {
   TemplateResolutionError,
   validateProjectHarness,
   validateVerificationCommand,
-} from "olcina-ia";
+} from "@carlos-olcina/ia";
 import { CLI_PACKAGE_ROOT, createTempDir, removeTempDir } from "./helpers.ts";
 
 function collectDtsFiles(dir: string): string[] {
@@ -61,7 +61,7 @@ function collectDtsFiles(dir: string): string[] {
 
 describe("typed programmatic API and emitted .d.ts isolation", () => {
   it("exports all documented constants, functions, and error classes (R18)", async () => {
-    assert.equal(PACKAGE_NAME, "olcina-ia");
+    assert.equal(PACKAGE_NAME, "@carlos-olcina/ia");
     assert.match(PACKAGE_VERSION, /^\d+\.\d+\.\d+/);
     assert.deepEqual(CLI_BIN_NAMES, ["olcina-ia", "olcina"]);
     assert.equal(AGENT_PLATFORMS.length, 9);
