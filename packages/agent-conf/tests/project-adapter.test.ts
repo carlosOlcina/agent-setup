@@ -12,6 +12,7 @@ import {
 } from "@repo/agent-conf";
 import {
   createValidProjectFixture,
+  mutateFixtureFile,
   PACKAGE_ROOT,
   readFixtureFile,
   removeTempDir,
@@ -293,18 +294,12 @@ describe("agnostic project, platform auto-detection, filtering, adapter, and can
       platforms: ["claude", "gemini"],
     });
     try {
-      const agentsWithSpanishInManagedBlock = readFixtureFile(
-        projectDir,
-        "AGENTS.md",
-      ).replace(
-        "# Managed block from external tooling",
-        "# Bloque gestionado externo con tildes áéíóú",
-      );
-      writeFixtureFile(
-        projectDir,
-        "AGENTS.md",
-        agentsWithSpanishInManagedBlock,
-      );
+      mutateFixtureFile(projectDir, "AGENTS.md", [
+        {
+          search: "# Managed block from external tooling",
+          replacement: "# Bloque gestionado externo con tildes áéíóú",
+        },
+      ]);
 
       const managedOnlyRes = validateHarness({
         rootDir: projectDir,

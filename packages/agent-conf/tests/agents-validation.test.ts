@@ -4,11 +4,16 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { formatValidationReport, validateHarness } from "@repo/agent-conf";
 import {
+  createTempDir,
   createValidProjectFixture,
   createValidTemplateFixture,
+  mutateFixtureFile,
+  normalizeTestLineEndings,
   PACKAGE_ROOT,
   readFixtureFile,
   removeTempDir,
+  replaceFixtureText,
+  snapshotDirectoryTree,
   writeFixtureFile,
 } from "./helpers.ts";
 
@@ -276,40 +281,20 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
         '{"default_agent": "reviewer"}\n',
       );
       // 3. DSH cordis.patch.yml wrong preset registry default
-      writeFixtureFile(
-        brokenDir,
-        ".dsh/cordis.patch.yml",
-        readFixtureFile(brokenDir, ".dsh/cordis.patch.yml").replace(
-          "default: leader",
-          "default: implementer",
-        ),
-      );
+      mutateFixtureFile(brokenDir, ".dsh/cordis.patch.yml", [
+        { search: "default: leader", replacement: "default: implementer" },
+      ]);
       // 4. Antigravity/.agents rule wrong trigger + non-exclusive mainAgent
-      writeFixtureFile(
-        brokenDir,
-        ".agents/rules/sdd-leader.md",
-        readFixtureFile(brokenDir, ".agents/rules/sdd-leader.md").replace(
-          "trigger: always_on",
-          "trigger: manual",
-        ),
-      );
-      writeFixtureFile(
-        brokenDir,
-        ".agents/agents/commiter.md",
-        readFixtureFile(brokenDir, ".agents/agents/commiter.md").replace(
-          "mainAgent: false",
-          "mainAgent: true",
-        ),
-      );
+      mutateFixtureFile(brokenDir, ".agents/rules/sdd-leader.md", [
+        { search: "trigger: always_on", replacement: "trigger: manual" },
+      ]);
+      mutateFixtureFile(brokenDir, ".agents/agents/commiter.md", [
+        { search: "mainAgent: false", replacement: "mainAgent: true" },
+      ]);
       // 5. Cursor rule alwaysApply: false
-      writeFixtureFile(
-        brokenDir,
-        ".cursor/rules/sdd-leader.mdc",
-        readFixtureFile(brokenDir, ".cursor/rules/sdd-leader.mdc").replace(
-          "alwaysApply: true",
-          "alwaysApply: false",
-        ),
-      );
+      mutateFixtureFile(brokenDir, ".cursor/rules/sdd-leader.mdc", [
+        { search: "alwaysApply: true", replacement: "alwaysApply: false" },
+      ]);
       // 6. Junie forbidden .junie/AGENTS.md override & broken rule
       writeFixtureFile(brokenDir, ".junie/AGENTS.md", "# Override\n");
       writeFixtureFile(
@@ -442,53 +427,47 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
     });
     try {
       // 1. Deprecated V1 key `tools` and wrong mode on leader
-      writeFixtureFile(
-        projectDir,
-        ".opencode/agents/leader.md",
-        readFixtureFile(projectDir, ".opencode/agents/leader.md")
-          .replace("mode: primary", "mode: subagent\ntools: all")
-          .replace("resource: commiter", "resource: other_agent"),
-      );
+      mutateFixtureFile(projectDir, ".opencode/agents/leader.md", [
+        { search: "mode: primary", replacement: "mode: subagent\ntools: all" },
+        { search: "resource: commiter", replacement: "resource: other_agent" },
+      ]);
       // 2. spec_author allowing shell and skill
-      writeFixtureFile(
-        projectDir,
-        ".opencode/agents/spec_author.md",
-        readFixtureFile(projectDir, ".opencode/agents/spec_author.md")
-          .replace(
-            '  - action: shell\n    resource: "*"\n    effect: deny\n',
-            "",
-          )
-          .replace(
-            '  - action: skill\n    resource: "*"\n    effect: deny',
+      mutateFixtureFile(projectDir, ".opencode/agents/spec_author.md", [
+        {
+          search: '  - action: shell\n    resource: "*"\n    effect: deny\n',
+          replacement: "",
+        },
+        {
+          search: '  - action: skill\n    resource: "*"\n    effect: deny',
+          replacement:
             '  - action: skill\n    resource: "*"\n    effect: allow',
-          ),
-      );
+        },
+      ]);
       // 3. implementer omitting subagent deny
-      writeFixtureFile(
-        projectDir,
-        ".opencode/agents/implementer.md",
-        readFixtureFile(projectDir, ".opencode/agents/implementer.md").replace(
-          '  - action: subagent\n    resource: "*"\n    effect: deny\n',
-          "",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".opencode/agents/implementer.md", [
+        {
+          search: '  - action: subagent\n    resource: "*"\n    effect: deny\n',
+          replacement: "",
+        },
+      ]);
       // 4. reviewer allowing wildcard edit outside progress/review_*.md
-      writeFixtureFile(
-        projectDir,
-        ".opencode/agents/reviewer.md",
-        readFixtureFile(projectDir, ".opencode/agents/reviewer.md").replace(
-          'resource: "progress/review_*.md"',
-          'resource: "src/**"',
-        ),
-      );
+      mutateFixtureFile(projectDir, ".opencode/agents/reviewer.md", [
+        {
+          search: 'resource: "progress/review_*.md"',
+          replacement: 'resource: "src/**"',
+        },
+      ]);
       // 5. commiter with deprecated V1 key `maxSteps` and allowing edit outside progress/pr_*.md
-      writeFixtureFile(
-        projectDir,
-        ".opencode/agents/commiter.md",
-        readFixtureFile(projectDir, ".opencode/agents/commiter.md")
-          .replace("mode: subagent", "mode: subagent\nmaxSteps: 10")
-          .replace('resource: "progress/pr_*.md"', 'resource: "*"'),
-      );
+      mutateFixtureFile(projectDir, ".opencode/agents/commiter.md", [
+        {
+          search: "mode: subagent",
+          replacement: "mode: subagent\nmaxSteps: 10",
+        },
+        {
+          search: 'resource: "progress/pr_*.md"',
+          replacement: 'resource: "*"',
+        },
+      ]);
 
       const res = validateHarness({ rootDir: projectDir, mode: "project" });
       assert.equal(res.valid, false);
@@ -549,23 +528,28 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
         ),
       );
 
-      const brokenPatch = readFixtureFile(projectDir, ".dsh/cordis.patch.yml")
+      mutateFixtureFile(projectDir, ".dsh/cordis.patch.yml", [
         // Non-hyphenated preset ID
-        .replace("id: spec-author", "id: spec_author")
+        { search: "id: spec-author", replacement: "id: spec_author" },
         // Remove subagent-control from leader
-        .replace('      - name: "@deepseek-ai/dsh-tool-subagent-control"\n', "")
+        {
+          search: '      - name: "@deepseek-ai/dsh-tool-subagent-control"\n',
+          replacement: "",
+        },
         // Add forbidden skill plugin + subagent tool to implementer
-        .replace(
-          "  - id: preset-reviewer",
-          '      - name: "@deepseek-ai/dsh-tool-subagent"\n      - name: "@deepseek-ai/dsh-skill-filesystem"\n\n  - id: preset-reviewer',
-        )
+        {
+          search: "  - id: preset-reviewer",
+          replacement:
+            '      - name: "@deepseek-ai/dsh-tool-subagent"\n      - name: "@deepseek-ai/dsh-skill-filesystem"\n\n  - id: preset-reviewer',
+        },
         // Enable edit: true on reviewer fs plugin
-        .replace(
-          '      - name: "@deepseek-ai/dsh-tool-fs"\n        config:\n          edit: false',
-          '      - name: "@deepseek-ai/dsh-tool-fs"\n        config:\n          edit: true',
-        );
-
-      writeFixtureFile(projectDir, ".dsh/cordis.patch.yml", brokenPatch);
+        {
+          search:
+            '      - name: "@deepseek-ai/dsh-tool-fs"\n        config:\n          edit: false',
+          replacement:
+            '      - name: "@deepseek-ai/dsh-tool-fs"\n        config:\n          edit: true',
+        },
+      ]);
 
       const res = validateHarness({ rootDir: projectDir, mode: "project" });
       assert.equal(res.valid, false);
@@ -609,115 +593,73 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
     const projectDir = createValidProjectFixture({ stack: "python" });
     try {
       // Antigravity: spec_author with run_command, implementer with invoke_subagent
-      writeFixtureFile(
-        projectDir,
-        ".agents/agents/spec_author.md",
-        readFixtureFile(projectDir, ".agents/agents/spec_author.md").replace(
-          "  - replace_file_content",
-          "  - replace_file_content\n  - run_command",
-        ),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".agents/agents/implementer.md",
-        readFixtureFile(projectDir, ".agents/agents/implementer.md").replace(
-          "  - manage_task",
-          "  - manage_task\n  - invoke_subagent",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".agents/agents/spec_author.md", [
+        {
+          search: "  - replace_file_content",
+          replacement: "  - replace_file_content\n  - run_command",
+        },
+      ]);
+      mutateFixtureFile(projectDir, ".agents/agents/implementer.md", [
+        {
+          search: "  - manage_task",
+          replacement: "  - manage_task\n  - invoke_subagent",
+        },
+      ]);
       // Claude Code: leader subset, implementer missing disallowedTools: Agent
-      writeFixtureFile(
-        projectDir,
-        ".claude/agents/leader.md",
-        readFixtureFile(projectDir, ".claude/agents/leader.md").replace(
-          "Agent(spec_author, implementer, reviewer, commiter)",
-          "Agent(spec_author, implementer)",
-        ),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".claude/agents/implementer.md",
-        readFixtureFile(projectDir, ".claude/agents/implementer.md").replace(
-          "disallowedTools: Agent",
-          "tools: Read, Write",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".claude/agents/leader.md", [
+        {
+          search: "Agent(spec_author, implementer, reviewer, commiter)",
+          replacement: "Agent(spec_author, implementer)",
+        },
+      ]);
+      mutateFixtureFile(projectDir, ".claude/agents/implementer.md", [
+        { search: "disallowedTools: Agent", replacement: "tools: Read, Write" },
+      ]);
       // Codex: spec_author shell_tool = true
-      writeFixtureFile(
-        projectDir,
-        ".codex/agents/spec_author.toml",
-        readFixtureFile(projectDir, ".codex/agents/spec_author.toml").replace(
-          "shell_tool = false",
-          "shell_tool = true",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".codex/agents/spec_author.toml", [
+        { search: "shell_tool = false", replacement: "shell_tool = true" },
+      ]);
       // Gemini CLI: spec_author with run_shell_command, reviewer with replace
-      writeFixtureFile(
-        projectDir,
-        ".gemini/agents/spec_author.md",
-        readFixtureFile(projectDir, ".gemini/agents/spec_author.md").replace(
-          "  - replace",
-          "  - replace\n  - run_shell_command",
-        ),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".gemini/agents/reviewer.md",
-        readFixtureFile(projectDir, ".gemini/agents/reviewer.md").replace(
-          "  - write_file",
-          "  - write_file\n  - replace",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".gemini/agents/spec_author.md", [
+        {
+          search: "  - replace",
+          replacement: "  - replace\n  - run_shell_command",
+        },
+      ]);
+      mutateFixtureFile(projectDir, ".gemini/agents/reviewer.md", [
+        {
+          search: "  - write_file",
+          replacement: "  - write_file\n  - replace",
+        },
+      ]);
       // Junie: spec_author with Bash in tools, commiter missing Edit in disallowedTools
-      writeFixtureFile(
-        projectDir,
-        ".junie/agents/spec_author.md",
-        readFixtureFile(projectDir, ".junie/agents/spec_author.md").replace(
-          "  - Edit",
-          "  - Edit\n  - Bash",
-        ),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".junie/agents/commiter.md",
-        readFixtureFile(projectDir, ".junie/agents/commiter.md").replace(
-          "disallowedTools:\n  - Edit\n",
-          "",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".junie/agents/spec_author.md", [
+        { search: "  - Edit", replacement: "  - Edit\n  - Bash" },
+      ]);
+      mutateFixtureFile(projectDir, ".junie/agents/commiter.md", [
+        { search: "disallowedTools:\n  - Edit\n", replacement: "" },
+      ]);
       // Cursor: readonly: true forbidden
-      writeFixtureFile(
-        projectDir,
-        ".cursor/agents/reviewer.md",
-        readFixtureFile(projectDir, ".cursor/agents/reviewer.md").replace(
-          "model: inherit",
-          "model: inherit\nreadonly: true",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".cursor/agents/reviewer.md", [
+        {
+          search: "model: inherit",
+          replacement: "model: inherit\nreadonly: true",
+        },
+      ]);
       // GitHub Copilot: user-invocable: false, spec_author with execute, reviewer with edit
-      writeFixtureFile(
-        projectDir,
-        ".github/agents/leader.agent.md",
-        readFixtureFile(projectDir, ".github/agents/leader.agent.md")
-          .replace("user-invocable: true", "user-invocable: false")
-          .replace("  - agent\n", ""),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".github/agents/spec_author.agent.md",
-        readFixtureFile(
-          projectDir,
-          ".github/agents/spec_author.agent.md",
-        ).replace("  - edit", "  - edit\n  - execute"),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".github/agents/reviewer.agent.md",
-        readFixtureFile(projectDir, ".github/agents/reviewer.agent.md").replace(
-          "  - execute",
-          "  - execute\n  - edit",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".github/agents/leader.agent.md", [
+        {
+          search: "user-invocable: true",
+          replacement: "user-invocable: false",
+        },
+        { search: "  - agent\n", replacement: "" },
+      ]);
+      mutateFixtureFile(projectDir, ".github/agents/spec_author.agent.md", [
+        { search: "  - edit", replacement: "  - edit\n  - execute" },
+      ]);
+      mutateFixtureFile(projectDir, ".github/agents/reviewer.agent.md", [
+        { search: "  - execute", replacement: "  - execute\n  - edit" },
+      ]);
 
       const result = validateHarness({ rootDir: projectDir, mode: "project" });
       assert.equal(result.valid, false);
@@ -781,14 +723,12 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
         ".dsh/cordis.patch.yml",
         `${readFixtureFile(projectDir, ".dsh/cordis.patch.yml")}      - name: "@deepseek-ai/dsh-tool-skill"\n`,
       );
-      writeFixtureFile(
-        projectDir,
-        ".github/agents/reviewer.agent.md",
-        readFixtureFile(projectDir, ".github/agents/reviewer.agent.md").replace(
-          "Automated strict reviewer.",
-          "Revisor automático estricto.",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".github/agents/reviewer.agent.md", [
+        {
+          search: "Automated strict reviewer.",
+          replacement: "Revisor automático estricto.",
+        },
+      ]);
 
       const res = validateHarness({ rootDir: projectDir, mode: "project" });
       assert.equal(res.valid, false);
@@ -822,33 +762,21 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
   it("detects H1, ordered H2, and output contract parity mismatches across all 9 platforms (R8)", () => {
     const projectDir = createValidProjectFixture({ stack: "python" });
     try {
-      writeFixtureFile(
-        projectDir,
-        ".codex/agents/commiter.toml",
-        readFixtureFile(projectDir, ".codex/agents/commiter.toml").replace(
-          "## Process",
-          "## Alternate Process",
-        ),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".github/agents/implementer.agent.md",
-        readFixtureFile(
-          projectDir,
-          ".github/agents/implementer.agent.md",
-        ).replace(
-          "done -> progress/impl_<name>.md",
-          "finished -> progress/out.md",
-        ),
-      );
-      writeFixtureFile(
-        projectDir,
-        ".dsh/cordis.patch.yml",
-        readFixtureFile(projectDir, ".dsh/cordis.patch.yml").replace(
-          "# Reviewer Agent",
-          "# Alternate Reviewer Title",
-        ),
-      );
+      mutateFixtureFile(projectDir, ".codex/agents/commiter.toml", [
+        { search: "## Process", replacement: "## Alternate Process" },
+      ]);
+      mutateFixtureFile(projectDir, ".github/agents/implementer.agent.md", [
+        {
+          search: "done -> progress/impl_<name>.md",
+          replacement: "finished -> progress/out.md",
+        },
+      ]);
+      mutateFixtureFile(projectDir, ".dsh/cordis.patch.yml", [
+        {
+          search: "# Reviewer Agent",
+          replacement: "# Alternate Reviewer Title",
+        },
+      ]);
 
       const result = validateHarness({ rootDir: projectDir, mode: "project" });
       assert.equal(result.valid, false);
@@ -884,5 +812,292 @@ describe("multi-platform SDD agents validation (syntax, defaults, OpenCode V2, D
     } finally {
       removeTempDir(projectDir);
     }
+  });
+});
+
+describe("fixture line-ending normalization and CRLF/LF regression coverage", () => {
+  it("normalizes CRLF and CR line endings in readFixtureFile while preserving verbatim line endings in writeFixtureFile and snapshotDirectoryTree (R1, R2)", () => {
+    const tempDir = createTempDir("agent-conf-eol-helpers-");
+    try {
+      const crlfText = "line1\r\nline2\r\nline3\r\n";
+      const lfText = "line1\nline2\nline3\n";
+      const crText = "line1\rline2\rline3\r";
+
+      writeFixtureFile(tempDir, "crlf.md", crlfText);
+      writeFixtureFile(tempDir, "lf.md", lfText);
+      writeFixtureFile(tempDir, "cr.md", crText);
+
+      assert.equal(
+        fs.readFileSync(path.join(tempDir, "crlf.md"), "utf8"),
+        crlfText,
+      );
+      assert.equal(
+        fs.readFileSync(path.join(tempDir, "lf.md"), "utf8"),
+        lfText,
+      );
+      assert.equal(
+        fs.readFileSync(path.join(tempDir, "cr.md"), "utf8"),
+        crText,
+      );
+
+      const snapshot = snapshotDirectoryTree(tempDir);
+      assert.equal(snapshot.get("crlf.md"), crlfText);
+      assert.equal(snapshot.get("lf.md"), lfText);
+      assert.equal(snapshot.get("cr.md"), crText);
+
+      assert.equal(readFixtureFile(tempDir, "crlf.md"), lfText);
+      assert.equal(readFixtureFile(tempDir, "lf.md"), lfText);
+      assert.equal(readFixtureFile(tempDir, "cr.md"), lfText);
+      assert.equal(normalizeTestLineEndings("a\r\nb\rc\nd"), "a\nb\nc\nd");
+    } finally {
+      removeTempDir(tempDir);
+    }
+  });
+
+  it("executes checked replacements in replaceFixtureText and mutateFixtureFile across LF, CRLF, and CR inputs and throws explicit Errors on empty, missing, or no-op targets (R3, R4)", () => {
+    assert.equal(
+      replaceFixtureText(
+        "first\r\nsecond\r\nthird\r\n",
+        "first\nsecond",
+        "alpha\nbeta",
+      ),
+      "alpha\nbeta\nthird\n",
+    );
+    assert.equal(
+      replaceFixtureText(
+        "first\nsecond\nthird\n",
+        "first\r\nsecond",
+        "alpha\r\nbeta",
+      ),
+      "alpha\nbeta\nthird\n",
+    );
+    assert.equal(
+      replaceFixtureText(
+        "first\rsecond\rthird",
+        "first\nsecond",
+        "alpha\nbeta",
+      ),
+      "alpha\nbeta\nthird",
+    );
+    assert.equal(
+      replaceFixtureText(
+        "key: old\r\n",
+        "key: old",
+        "$schema: https://example.com/$1",
+      ),
+      "$schema: https://example.com/$1\n",
+    );
+
+    assert.throws(
+      () => replaceFixtureText("line1\nline2\n", "", "replacement"),
+      /empty/i,
+    );
+    assert.throws(
+      () =>
+        replaceFixtureText("line1\r\nline2\r\n", "line1\nmissing", "changed"),
+      /not found/i,
+    );
+    assert.throws(
+      () =>
+        replaceFixtureText(
+          "line1\r\nline3\r\n",
+          "line1\nline2",
+          "line1\nchanged",
+        ),
+      /not found/i,
+    );
+
+    const tempDir = createTempDir("agent-conf-eol-mutate-");
+    try {
+      writeFixtureFile(tempDir, "raw-crlf.yml", "a:\r\n  b: 1\r\n  c: 2\r\n");
+      mutateFixtureFile(tempDir, "raw-crlf.yml", [
+        { search: "  b: 1\n  c: 2", replacement: "  b: 9\n  c: 2" },
+      ]);
+      assert.equal(
+        readFixtureFile(tempDir, "raw-crlf.yml"),
+        "a:\n  b: 9\n  c: 2\n",
+      );
+
+      writeFixtureFile(tempDir, "raw-lf.yml", "a:\n  b: 1\n  c: 2\n");
+      mutateFixtureFile(tempDir, "raw-lf.yml", [
+        { search: "  b: 1\r\n  c: 2", replacement: "  b: 7\r\n  c: 2" },
+      ]);
+      assert.equal(
+        readFixtureFile(tempDir, "raw-lf.yml"),
+        "a:\n  b: 7\n  c: 2\n",
+      );
+
+      assert.throws(
+        () => mutateFixtureFile(tempDir, "raw-crlf.yml", []),
+        /at least one replacement/i,
+      );
+      assert.throws(
+        () =>
+          mutateFixtureFile(tempDir, "raw-crlf.yml", [
+            { search: "", replacement: "x" },
+          ]),
+        /raw-crlf\.yml/,
+      );
+
+      writeFixtureFile(tempDir, "guard.txt", "alpha\r\nbeta\r\n");
+      assert.throws(
+        () =>
+          mutateFixtureFile(tempDir, "guard.txt", [
+            { search: "alpha", replacement: "omega" },
+            { search: "missing\ntarget", replacement: "gamma" },
+          ]),
+        /guard\.txt/,
+      );
+      assert.equal(
+        fs.readFileSync(path.join(tempDir, "guard.txt"), "utf8"),
+        "alpha\r\nbeta\r\n",
+      );
+    } finally {
+      removeTempDir(tempDir);
+    }
+  });
+
+  it("produces identical validateHarness pass and role-tool failure results on explicit CRLF and LF disk fixtures for OpenCode V2, DSH, Junie, and GitHub Copilot (R2, R6, R8)", () => {
+    const issuesByMode: Record<"crlf" | "lf", readonly string[]> = {
+      crlf: [],
+      lf: [],
+    };
+    const targetPaths = [
+      ".opencode/agents/spec_author.md",
+      ".opencode/agents/implementer.md",
+      ".dsh/cordis.patch.yml",
+      ".junie/agents/commiter.md",
+      ".github/agents/leader.agent.md",
+    ] as const;
+
+    for (const eolMode of ["crlf", "lf"] as const) {
+      const projectDir = createValidProjectFixture({
+        stack: "python",
+        platforms: ["opencode", "dsh", "junie", "github"],
+      });
+      try {
+        const initialTree = snapshotDirectoryTree(projectDir);
+        for (const [entryPath, content] of initialTree.entries()) {
+          if (entryPath.endsWith("/")) {
+            continue;
+          }
+          const lfNormalized = normalizeTestLineEndings(content);
+          const encoded =
+            eolMode === "crlf"
+              ? lfNormalized.replace(/\n/g, "\r\n")
+              : lfNormalized;
+          writeFixtureFile(projectDir, entryPath, encoded);
+        }
+
+        const beforeValidSnapshot = snapshotDirectoryTree(projectDir);
+        for (const targetPath of targetPaths) {
+          const diskContent = beforeValidSnapshot.get(targetPath);
+          assert.ok(diskContent !== undefined);
+          if (eolMode === "crlf") {
+            assert.equal(diskContent.includes("\r\n"), true);
+          } else {
+            assert.equal(diskContent.includes("\r"), false);
+          }
+        }
+
+        const validRes = validateHarness({
+          rootDir: projectDir,
+          mode: "project",
+        });
+        assert.equal(
+          validRes.valid,
+          true,
+          `Expected ${eolMode} fixture to pass:\n${formatValidationReport(validRes)}`,
+        );
+        assert.equal(validRes.issues.length, 0);
+        assert.deepEqual(
+          snapshotDirectoryTree(projectDir),
+          beforeValidSnapshot,
+        );
+
+        mutateFixtureFile(projectDir, ".opencode/agents/spec_author.md", [
+          {
+            search: '  - action: shell\n    resource: "*"\n    effect: deny\n',
+            replacement: "",
+          },
+        ]);
+        mutateFixtureFile(projectDir, ".opencode/agents/implementer.md", [
+          {
+            search:
+              '  - action: subagent\n    resource: "*"\n    effect: deny\n',
+            replacement: "",
+          },
+        ]);
+        mutateFixtureFile(projectDir, ".dsh/cordis.patch.yml", [
+          {
+            search: '      - name: "@deepseek-ai/dsh-tool-subagent-control"\n',
+            replacement: "",
+          },
+          {
+            search: "  - id: preset-reviewer",
+            replacement:
+              '      - name: "@deepseek-ai/dsh-tool-subagent"\n\n  - id: preset-reviewer',
+          },
+          {
+            search:
+              '      - name: "@deepseek-ai/dsh-tool-fs"\n        config:\n          edit: false',
+            replacement:
+              '      - name: "@deepseek-ai/dsh-tool-fs"\n        config:\n          edit: true',
+          },
+        ]);
+        mutateFixtureFile(projectDir, ".junie/agents/commiter.md", [
+          {
+            search: "disallowedTools:\n  - Edit\n",
+            replacement: "",
+          },
+        ]);
+        mutateFixtureFile(projectDir, ".github/agents/leader.agent.md", [
+          {
+            search: "  - execute\n  - agent\n",
+            replacement: "  - execute\n",
+          },
+        ]);
+
+        const beforeInvalidSnapshot = snapshotDirectoryTree(projectDir);
+        const invalidRes = validateHarness({
+          rootDir: projectDir,
+          mode: "project",
+        });
+        assert.equal(invalidRes.valid, false);
+        assert.deepEqual(
+          snapshotDirectoryTree(projectDir),
+          beforeInvalidSnapshot,
+        );
+
+        for (const expectedFile of targetPaths) {
+          assert.ok(
+            invalidRes.issues.some(
+              (issue) =>
+                issue.code === "AGENT_ROLE_TOOL_VIOLATION" &&
+                issue.filePath === expectedFile,
+            ),
+            `Expected AGENT_ROLE_TOOL_VIOLATION for ${expectedFile} on ${eolMode} fixture`,
+          );
+        }
+
+        const dshViolations = invalidRes.issues.filter(
+          (issue) =>
+            issue.code === "AGENT_ROLE_TOOL_VIOLATION" &&
+            issue.filePath === ".dsh/cordis.patch.yml",
+        );
+        assert.ok(dshViolations.length >= 3);
+
+        issuesByMode[eolMode] = invalidRes.issues
+          .map(
+            (issue) =>
+              `${issue.code}|${issue.filePath}|${String(issue.line ?? "")}|${issue.message}`,
+          )
+          .sort();
+      } finally {
+        removeTempDir(projectDir);
+      }
+    }
+
+    assert.deepEqual(issuesByMode.crlf, issuesByMode.lf);
   });
 });

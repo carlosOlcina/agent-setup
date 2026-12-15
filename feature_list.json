@@ -71,6 +71,20 @@
         "Update packages/agent-conf project-mode validation (keeping @repo/agent-conf strictly private, zero-runtime-dependency, and read-only, and preserving strict 5-agent checks in template mode and canonicalTemplateRoot checks) so non-conflicting custom client agents under <platform>/agents/ and custom entries in .dsh/cordis.patch.yml do not trigger AGENT_UNEXPECTED_FILE while still enforcing the 5 SDD agents and rejecting forbidden excluded agents or skill references.",
         "Preserve SOLID modularity rules enforced by packages/cli/tests/modularity.test.ts (<= 250 lines/module, <= 8 functions/file, isolated interfaces/*.interface.ts, const/*.const.ts, errors/*.error.ts, zero circular imports, and no @repo/agent-conf leakage in dist/**/*.d.ts) and add comprehensive automated tests covering all 9 platform merges, .claude.json preservation, TOML/YAML/JSON/Markdown merges, all conflict error paths with zero disk writes, and updated docs/architecture.md / packages/cli/README.md."
       ]
+    },
+    {
+      "name": "fix-agent-conf-crlf-tests",
+      "title": "Fix line-ending sensitivity in @repo/agent-conf test fixture mutations on CRLF checkouts",
+      "description": "Eliminate deterministic Windows CRLF (core.autocrlf=true) test failures in packages/agent-conf/tests/ by normalizing line endings when reading and mutating test fixtures, throwing an explicit error when a fixture mutation target does not match instead of silently returning unmodified text, and adding automated CRLF and LF regression tests while keeping packages/agent-conf/src/**, templates, and zero runtime dependencies untouched.",
+      "sdd": true,
+      "status": "done",
+      "acceptance_criteria": [
+        "Normalize line endings consistently across test fixture helpers in packages/agent-conf/tests/helpers.ts (including readFixtureFile) while keeping writeFixtureFile verbatim for explicit CRLF/LF test fixture construction.",
+        "Fail loudly with an explicit Error whenever a fixture text replacement in packages/agent-conf/tests/ fails to match or fails to modify the fixture string instead of silently returning unchanged content.",
+        "Update all multi-line and single-line fixture replacements in packages/agent-conf/tests/agents-validation.test.ts and other audited files under packages/agent-conf/tests/ (including project-adapter.test.ts and package-templates.test.ts) so OpenCode V2, DeepSeek Harness, Junie, GitHub Copilot, and all other tests pass identically on both LF and CRLF checkouts.",
+        "Add explicit automated line-ending regression tests verifying that both valid CRLF/LF fixtures pass and multi-line fixture mutations on both CRLF and LF disk inputs trigger the expected validation failures, plus non-matching replacement errors.",
+        "Keep packages/agent-conf/src/**, static templates, and runtime constraints (private: true, zero runtime dependencies, read-only validator) completely unmodified, and keep pnpm lint, pnpm check-types, pnpm build, and pnpm test green."
+      ]
     }
   ]
 }

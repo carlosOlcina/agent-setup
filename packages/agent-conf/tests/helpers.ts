@@ -49,6 +49,18 @@ export function copyDirSync(
   }
 }
 
+export interface FixtureReplacement {
+  readonly search: string;
+  readonly replacement: string;
+}
+
+/**
+ * Normalizes CRLF and standalone CR line endings to LF for cross-platform fixture checks.
+ */
+export function normalizeTestLineEndings(content: string): string {
+  return content.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+}
+
 export function writeFixtureFile(
   rootDir: string,
   relativePath: string,
@@ -60,7 +72,77 @@ export function writeFixtureFile(
 }
 
 export function readFixtureFile(rootDir: string, relativePath: string): string {
-  return fs.readFileSync(path.join(rootDir, relativePath), "utf8");
+  return normalizeTestLineEndings(
+    fs.readFileSync(path.join(rootDir, relativePath), "utf8"),
+  );
+}
+
+/**
+ * Applies a checked line-ending-normalized text replacement, failing on empty, missing, or no-op targets.
+ */
+export function replaceFixtureText(
+  content: string,
+  search: string,
+  replacement: string,
+): string {
+  const normalizedContent = normalizeTestLineEndings(content);
+  const normalizedSearch = normalizeTestLineEndings(search);
+  const normalizedReplacement = normalizeTestLineEndings(replacement);
+
+  if (normalizedSearch.length === 0) {
+    throw new Error("Fixture replacement search pattern must not be empty.");
+  }
+
+  if (!normalizedContent.includes(normalizedSearch)) {
+    throw new Error(
+      `Fixture replacement target was not found: ${JSON.stringify(normalizedSearch)}`,
+    );
+  }
+
+  // Use a replacer callback so literal "$" sequences in fixtures are never interpreted as patterns.
+  const updated = normalizedContent.replace(
+    normalizedSearch,
+    () => normalizedReplacement,
+  );
+  if (
+    normalizedSearch !== normalizedReplacement &&
+    updated === normalizedContent
+  ) {
+    throw new Error(
+      `Fixture replacement produced no change for: ${JSON.stringify(normalizedSearch)}`,
+    );
+  }
+
+  return updated;
+}
+
+/**
+ * Applies one or more checked text replacements to a fixture file on disk.
+ */
+export function mutateFixtureFile(
+  rootDir: string,
+  relativePath: string,
+  replacements: readonly FixtureReplacement[],
+): void {
+  if (replacements.length === 0) {
+    throw new Error(
+      `mutateFixtureFile requires at least one replacement for "${relativePath}".`,
+    );
+  }
+
+  let updated = readFixtureFile(rootDir, relativePath);
+  for (const entry of replacements) {
+    try {
+      updated = replaceFixtureText(updated, entry.search, entry.replacement);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to mutate fixture "${relativePath}": ${detail}`, {
+        cause: error,
+      });
+    }
+  }
+
+  writeFixtureFile(rootDir, relativePath, updated);
 }
 
 export function createValidTemplateFixture(): string {
