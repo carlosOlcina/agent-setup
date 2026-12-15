@@ -85,6 +85,20 @@
         "Add explicit automated line-ending regression tests verifying that both valid CRLF/LF fixtures pass and multi-line fixture mutations on both CRLF and LF disk inputs trigger the expected validation failures, plus non-matching replacement errors.",
         "Keep packages/agent-conf/src/**, static templates, and runtime constraints (private: true, zero runtime dependencies, read-only validator) completely unmodified, and keep pnpm lint, pnpm check-types, pnpm build, and pnpm test green."
       ]
+    },
+    {
+      "name": "rename-cli-package",
+      "title": "Rename publishable CLI package in packages/cli to @carlos-olcina/ia",
+      "description": "Rename the public npm package in packages/cli from provisional name olcina-ia to scoped package @carlos-olcina/ia (matching the verified npm owner scope carlos-olcina), updating package metadata, constants, build output logging, TypeScript paths, README, docs/architecture.md, and packages/cli automated tests including standalone tarball packing/import under the scoped package directory, while keeping the existing CLI binary commands (olcina-ia, olcina) unchanged unless otherwise requested.",
+      "sdd": true,
+      "status": "done",
+      "acceptance_criteria": [
+        "Set packages/cli/package.json name to \"@carlos-olcina/ia\" while keeping publishConfig.access: \"public\", version \"0.1.0\", MIT license, files whitelist, runtime dependencies (@clack/prompts and picocolors only), and existing bin entries (\"olcina-ia\" and \"olcina\").",
+        "Update PACKAGE_NAME in packages/cli/src/const/package-name.const.ts to \"@carlos-olcina/ia\" (keeping CLI_BIN_NAMES as [\"olcina-ia\", \"olcina\"]), update help/CLI text as needed so package vs binary names are clear and remove stale provisional-package-name wording for the package name, and update packages/cli/scripts/build.mjs log message and packages/cli/tsconfig.json path alias.",
+        "Update packages/cli/README.md and docs/architecture.md to document @carlos-olcina/ia accurately (including scoped npx/npm install/import examples and keeping packages/agent-conf strictly private, zero-runtime-dependency, and read-only).",
+        "Update all packages/cli tests and test helpers (including standalone npm pack/unpack/import tests in pack-standalone.test.ts for scoped node_modules/@carlos-olcina/ia layout, package-contract.test.ts, modularity.test.ts, programmatic-api.test.ts, cli-commands.test.ts, interactive-flow.test.ts, and tsconfig-based imports) and preserve all SOLID modularity invariants.",
+        "Verify packages/cli lint, typecheck, build, test suite (including standalone pack test), and confirm no stale active references to olcina-ia as the npm package name remain outside binary command names and closed historical specs/progress records."
+      ]
     }
   ]
 }
