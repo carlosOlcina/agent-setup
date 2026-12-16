@@ -2,7 +2,6 @@ import path from "node:path";
 import { ConfigConflictError } from "../errors/index.js";
 import type {
   ConfigConflictItem,
-  ConflictPolicy,
   HarnessInstallPlan,
   HarnessPlanCandidate,
   PlannedFileAction,
@@ -12,7 +11,13 @@ import type {
 } from "../interfaces/index.js";
 import { resolveBundledTemplatesDir } from "../validator/bridge.js";
 import { detectProjectContext } from "./detect/index.js";
-import { isExistingFile, readTextIfFile } from "./fs.util.js";
+import { readTextIfFile } from "./fs.util.js";
+import {
+  legacyLanguageCandidates,
+  rejectSkippedLanguageUpgrade,
+  upgradeLanguageGuide,
+} from "./language-upgrade.js";
+import { planOutputLanguage } from "./output-language.js";
 import { mergeMarkdownEntryOrRule } from "./merge/index.js";
 import {
   buildDefaultAdapterValues,
@@ -23,6 +28,7 @@ import {
   normalizePlatformList,
   readTemplateFile,
   resolveContainedTargetPath,
+  resolvePlannedAction,
 } from "./plan-paths.util.js";
 import {
   getPlatformStrategy,
@@ -30,21 +36,6 @@ import {
 } from "./platforms/index.js";
 
 export { normalizePlatformList, resolveContainedTargetPath };
-
-function resolvePlannedAction(
-  targetPath: string,
-  mode: "init" | "add",
-  conflictPolicy: Exclude<ConflictPolicy, "prompt">,
-  candidate: HarnessPlanCandidate,
-): PlannedFileAction {
-  if (!isExistingFile(targetPath)) return "create";
-  if (conflictPolicy === "skip") return "skip";
-  if (conflictPolicy === "overwrite") return "overwrite";
-  if (candidate.category === "platform") return "merge";
-  return mode === "init" && candidate.projectRel === "AGENTS.md"
-    ? "merge"
-    : "skip";
-}
 
 function prepareCandidateOperation(
   candidate: HarnessPlanCandidate,
@@ -104,6 +95,19 @@ function prepareCandidateOperation(
 export function planHarnessInstallation(
   options: PlanHarnessOptions,
 ): HarnessInstallPlan {
+  return buildHarnessPlan(options, false);
+}
+
+export function inspectHarnessInstallation(
+  options: PlanHarnessOptions,
+): HarnessInstallPlan {
+  return buildHarnessPlan(options, true);
+}
+
+function buildHarnessPlan(
+  options: PlanHarnessOptions,
+  inspectOnly: boolean,
+): HarnessInstallPlan {
   if (typeof options !== "object" || options === null) {
     throw new TypeError("Plan options must be a non-null object.");
   }
@@ -141,8 +145,23 @@ export function planHarnessInstallation(
   const seenPaths = new Set<string>();
   const conflicts: ConfigConflictItem[] = [];
   const counts = { create: 0, merge: 0, overwrite: 0, skip: 0 };
+  const { language, operation: languageOperation } = planOutputLanguage(
+    resolvedRoot,
+    options,
+  );
+  const legacyCandidates =
+    language === "es" && !inspectOnly
+      ? legacyLanguageCandidates(resolvedRoot)
+      : [];
+  if (conflictPolicy === "skip") rejectSkippedLanguageUpgrade(legacyCandidates);
+  const legacyPaths = new Set(
+    legacyCandidates.map((candidate) => candidate.projectRel),
+  );
 
-  for (const candidate of buildPlanCandidates(platforms)) {
+  for (const candidate of [
+    ...buildPlanCandidates(platforms),
+    ...legacyCandidates,
+  ]) {
     if (seenPaths.has(candidate.projectRel)) continue;
     seenPaths.add(candidate.projectRel);
     const targetPath = resolveContainedTargetPath(
@@ -156,13 +175,16 @@ export function planHarnessInstallation(
       candidate,
     );
     try {
-      const op = prepareCandidateOperation(
+      const prepared = prepareCandidateOperation(
         candidate,
         action,
         targetPath,
         templateRoot,
         adapterValues,
       );
+      const op = legacyPaths.has(candidate.projectRel)
+        ? upgradeLanguageGuide(candidate, prepared, targetPath, templateRoot)
+        : prepared;
       counts[op.action] += 1;
       operations.push(op);
     } catch (error) {
@@ -202,6 +224,8 @@ export function planHarnessInstallation(
   }
 
   if (conflicts.length > 0) throw new ConfigConflictError(conflicts);
+  operations.push(languageOperation);
+  counts[languageOperation.action] += 1;
   return {
     mode: options.mode,
     rootDir: resolvedRoot,

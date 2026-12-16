@@ -14,6 +14,12 @@ import {
 } from "../parsers/markdown.js";
 import type { FeatureStatus } from "../types.js";
 import {
+  DEFAULT_SDD_OUTPUT_LANGUAGE,
+  isSddOutputLanguage,
+  type SddOutputLanguage,
+} from "../output-language.js";
+import { getSpanishEarsErrors } from "./spanish-ears.js";
+import {
   readProjectFile,
   scanNonEnglishContent,
   type ValidationContext,
@@ -23,6 +29,7 @@ interface ValidatedFeature {
   readonly name: string;
   readonly sdd: boolean;
   readonly status: FeatureStatus;
+  readonly language: SddOutputLanguage;
 }
 
 interface ParsedRequirement {
@@ -187,6 +194,7 @@ function validateRequirementsFile(
   ctx: ValidationContext,
   filePath: string,
   content: string,
+  language: SddOutputLanguage,
 ): Set<number> {
   const requirements = parseRequirements(content);
   const requirementIds = new Set<number>();
@@ -232,6 +240,19 @@ function validateRequirementsFile(
       .replace(/\*\*/g, "")
       .replace(/__/g, "")
       .trim();
+
+    if (language === "es") {
+      for (const error of getSpanishEarsErrors(sanitized)) {
+        ctx.issues.push({
+          code: "SPEC_INVALID_EARS",
+          severity: "error",
+          message: `Requirement "R${String(req.id)}" ${error}`,
+          filePath,
+          line: req.line,
+        });
+      }
+      continue;
+    }
 
     const nonEnglishKeyword = EARS_NON_ENGLISH_KEYWORD_REGEX.exec(sanitized);
     if (nonEnglishKeyword !== null) {
@@ -600,24 +621,35 @@ function validateFeatureSpec(
   const requirementIds =
     reqFile.exists && reqFile.content.trim().length > 0
       ? (() => {
-          scanNonEnglishContent(ctx, reqPath, reqFile.content, {
-            ignoreFences: true,
-          });
-          return validateRequirementsFile(ctx, reqPath, reqFile.content);
+          if (feature.language === "en") {
+            scanNonEnglishContent(ctx, reqPath, reqFile.content, {
+              ignoreFences: true,
+            });
+          }
+          return validateRequirementsFile(
+            ctx,
+            reqPath,
+            reqFile.content,
+            feature.language,
+          );
         })()
       : new Set<number>();
 
   if (designFile.exists && designFile.content.trim().length > 0) {
-    scanNonEnglishContent(ctx, designPath, designFile.content, {
-      ignoreFences: true,
-    });
+    if (feature.language === "en") {
+      scanNonEnglishContent(ctx, designPath, designFile.content, {
+        ignoreFences: true,
+      });
+    }
     validateDesignFile(ctx, designPath, designFile.content);
   }
 
   if (tasksFile.exists && tasksFile.content.trim().length > 0) {
-    scanNonEnglishContent(ctx, tasksPath, tasksFile.content, {
-      ignoreFences: true,
-    });
+    if (feature.language === "en") {
+      scanNonEnglishContent(ctx, tasksPath, tasksFile.content, {
+        ignoreFences: true,
+      });
+    }
     validateTasksFile(
       ctx,
       feature,
@@ -788,11 +820,26 @@ export function validateSpecs(ctx: ValidationContext): void {
       inProgressNames.push(name);
     }
 
+    if (
+      item.sdd_language !== undefined &&
+      !isSddOutputLanguage(item.sdd_language)
+    ) {
+      ctx.issues.push({
+        code: "SDD_LANGUAGE_INVALID",
+        severity: "error",
+        message: `Feature "${name}" must set "sdd_language" to "en" or "es" when present.`,
+        filePath,
+      });
+    }
+
     if (typeof item.sdd === "boolean") {
       validatedFeatures.push({
         name,
         sdd: item.sdd,
         status,
+        language: isSddOutputLanguage(item.sdd_language)
+          ? item.sdd_language
+          : DEFAULT_SDD_OUTPUT_LANGUAGE,
       });
     }
   }

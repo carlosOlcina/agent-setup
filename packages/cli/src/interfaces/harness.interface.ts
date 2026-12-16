@@ -3,6 +3,7 @@ import type { AgentPlatform } from "./platforms.interface.js";
 import type { ValidationResult } from "./validation.interface.js";
 
 export type ConflictPolicy = "prompt" | "merge" | "overwrite" | "skip";
+export type SddOutputLanguage = "en" | "es";
 
 export type PlannedFileAction = "create" | "merge" | "overwrite" | "skip";
 
@@ -36,6 +37,7 @@ export interface HarnessInstallPlan {
 }
 
 export interface InitHarnessOptions {
+  readonly outputLanguage?: SddOutputLanguage;
   readonly rootDir: string;
   readonly platforms: readonly AgentPlatform[];
   readonly adapterValues?: Partial<AdapterPlaceholderValues>;
@@ -45,6 +47,7 @@ export interface InitHarnessOptions {
 }
 
 export interface AddPlatformsOptions {
+  readonly outputLanguage?: SddOutputLanguage;
   readonly rootDir: string;
   readonly platforms: readonly AgentPlatform[];
   readonly adapterValues?: Partial<AdapterPlaceholderValues>;
@@ -54,6 +57,7 @@ export interface AddPlatformsOptions {
 }
 
 export interface PlanHarnessOptions {
+  readonly outputLanguage?: SddOutputLanguage;
   readonly mode: "init" | "add";
   readonly rootDir: string;
   readonly platforms: readonly AgentPlatform[];

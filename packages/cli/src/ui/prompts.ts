@@ -3,7 +3,10 @@ import { PACKAGE_NAME } from "../const/index.js";
 import { detectProjectContext } from "../core/detect/index.js";
 import { executeHarnessPlan } from "../core/installer.js";
 import { validateNonEmptyText } from "../core/placeholders/index.js";
-import { planHarnessInstallation } from "../core/planner.js";
+import {
+  inspectHarnessInstallation,
+  planHarnessInstallation,
+} from "../core/planner.js";
 import type {
   AdapterPlaceholderKey,
   HarnessOperationResult,
@@ -14,6 +17,7 @@ import { createClackPromptAdapter, unwrapPrompt } from "./clack-adapter.js";
 import { formatCliValidationReport, formatPlanSummary } from "./report.js";
 import { configureAdapterOverrides } from "./steps/configure-adapter.js";
 import { resolveConflictPolicy } from "./steps/resolve-conflicts.js";
+import { selectOutputLanguage } from "./steps/select-language.js";
 import { selectTargetPlatforms } from "./steps/select-platforms.js";
 
 export async function runInteractiveFlow(
@@ -53,7 +57,7 @@ export async function runInteractiveFlow(
     options.preselectedPlatforms,
   );
 
-  const probePlan = planHarnessInstallation({
+  const probePlan = inspectHarnessInstallation({
     mode: options.mode,
     rootDir: resolvedRoot,
     platforms: selectedPlatforms,
@@ -78,12 +82,18 @@ export async function runInteractiveFlow(
     probePlan,
     options.conflictPolicyFlag,
   );
+  const outputLanguage = await selectOutputLanguage(
+    prompts,
+    resolvedRoot,
+    options.mode,
+  );
 
   const finalPlan = planHarnessInstallation({
     mode: options.mode,
     rootDir: resolvedRoot,
     platforms: selectedPlatforms,
     adapterValues: overrides,
+    outputLanguage,
     conflictPolicy,
   });
 

@@ -69,7 +69,7 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
         ],
         multiselectAnswers: [["claude", "cursor"]],
         confirmAnswers: [true],
-        selectAnswers: ["overwrite"],
+        selectAnswers: ["overwrite", "es"],
         probeInvalidText: {
           "Architecture summary": "   ",
           "Lint / static analysis command": "TBD",
@@ -155,7 +155,17 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
       assert.equal(typeof lintPrompt?.validateError, "string");
       assert.equal(typeof testPrompt?.validateError, "string");
 
-      assert.equal(recorded.selectPrompts.length, 1);
+      assert.equal(recorded.selectPrompts.length, 2);
+      assert.equal(recorded.selectPrompts[1]?.message, "SDD output language");
+      assert.equal(recorded.selectPrompts[1]?.initialValue, "en");
+      assert.deepEqual(recorded.selectPrompts[1]?.options, [
+        { value: "en", label: "English" },
+        { value: "es", label: "Español" },
+      ]);
+      assert.deepEqual(
+        JSON.parse(readFixtureFile(targetDir, "sdd.config.json")),
+        { outputLanguage: "es" },
+      );
       assert.equal(recorded.selectPrompts[0]?.initialValue, "merge");
       assert.deepEqual(
         recorded.selectPrompts[0]?.options.map((option) => option.value),
@@ -286,7 +296,7 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
       });
 
       assert.equal(outcome.exitCode, 0);
-      assert.equal(recorded.selectPrompts.length, 1);
+      assert.equal(recorded.selectPrompts.length, 2);
       assert.equal(recorded.selectPrompts[0]?.initialValue, "merge");
       assert.deepEqual(
         recorded.selectPrompts[0]?.options.map((opt) => opt.value),
@@ -441,7 +451,10 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
       const removedAliasPattern = new RegExp(
         `(?<![a-zA-Z0-9-])${removedAlias}(?![a-zA-Z0-9-])`,
       );
-      assert.match(errOutro, /@carlos-olcina\/ia finished with validation errors/);
+      assert.match(
+        errOutro,
+        /@carlos-olcina\/ia finished with validation errors/,
+      );
       assert.match(errOutro, /`npx @carlos-olcina\/ia validate`/);
       assert.doesNotMatch(errOutro, /`olcina-ia validate`/);
       assert.doesNotMatch(errOutro, removedAliasPattern);
@@ -487,6 +500,15 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
             "Modular architecture summary.",
             CANCEL_TOKEN,
           ].map((v) => (v === undefined ? "." : v)),
+        },
+        prePopulateExisting: false,
+      },
+      {
+        name: "cancel on SDD language select",
+        answers: {
+          multiselectAnswers: [["agents"]],
+          confirmAnswers: [false],
+          selectAnswers: [CANCEL_TOKEN],
         },
         prePopulateExisting: false,
       },

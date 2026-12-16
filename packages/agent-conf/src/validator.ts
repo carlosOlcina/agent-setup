@@ -1,6 +1,10 @@
 import path from "node:path";
 import { AGENT_PLATFORMS } from "./constants.js";
 import { HarnessValidationError } from "./errors.js";
+import {
+  readSddLanguageConfig,
+  SDD_LANGUAGE_CONFIG,
+} from "./output-language.js";
 import type {
   AgentPlatform,
   ValidateHarnessOptions,
@@ -102,6 +106,20 @@ export function validateHarness(
 
   const rootExists = validateStructure(ctx);
   if (rootExists) {
+    if (ctx.mode === "project") {
+      const parsed = readSddLanguageConfig(resolvedRoot);
+      if (parsed !== undefined) {
+        checkedFiles.add(SDD_LANGUAGE_CONFIG);
+        if (!parsed.ok)
+          ctx.issues.push({
+            code: "SDD_LANGUAGE_INVALID",
+            severity: "error",
+            filePath: SDD_LANGUAGE_CONFIG,
+            message: parsed.error.message,
+            ...("line" in parsed.error ? { line: parsed.error.line } : {}),
+          });
+      }
+    }
     validateDocsAdapter(ctx);
     validateAgents(ctx);
     validateSpecs(ctx);

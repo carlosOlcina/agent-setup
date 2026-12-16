@@ -99,6 +99,17 @@ try {
 }
 ```
 
+## SDD Output Language
+
+The interactive installer offers English and Spanish as the SDD output language.
+English is the default for a project without a saved preference. The installer
+saves the selection in `sdd.config.json`. Interactive `init` lets you review or
+change the saved language, and `add` reuses it when installing another platform.
+
+The SDD agents use the selected language for new specifications, workflow
+reports, and other workflow prose. Each new feature records its authored
+language so changing the project preference preserves validation of earlier specs.
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).

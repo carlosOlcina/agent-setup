@@ -49,6 +49,16 @@ packages/
 6. **Verification and testing:**
    - Every new feature with business logic, tooling, or interactive UI ships with automated tests (`pnpm test`) and keeps lint, typecheck, and build green.
 
+## SDD Output Language
+
+The CLI stores the SDD output preference in the target project's `sdd.config.json`.
+The shared read-only validator owns the language registry and the configuration
+parser. Canonical prompts are written in English and explicitly direct the five
+SDD roles to generate Spanish workflow prose when the effective locale is `es`.
+New features record `sdd_language` in `feature_list.json` so the validator selects
+the proper EARS grammar for each specification, including English history from
+before the language setting existed.
+
 ## What Not To Do
 
 - ❌ Do not use `console.log()` for debugging or error handling; use explicit typed error handling.

@@ -7,9 +7,11 @@ import {
 import { CliUsageError, TemplateResolutionError } from "../errors/index.js";
 import type {
   AgentPlatform,
+  ConflictPolicy,
   HarnessPlanCandidate,
+  PlannedFileAction,
 } from "../interfaces/index.js";
-import { readTextIfFile } from "./fs.util.js";
+import { isExistingFile, readTextIfFile } from "./fs.util.js";
 import { getPlatformStrategy } from "./platforms/index.js";
 
 const VALID_PLATFORM_SET = new Set<string>(AGENT_PLATFORMS);
@@ -99,4 +101,19 @@ export function buildPlanCandidates(
         })),
     ),
   ];
+}
+
+export function resolvePlannedAction(
+  targetPath: string,
+  mode: "init" | "add",
+  conflictPolicy: Exclude<ConflictPolicy, "prompt">,
+  candidate: HarnessPlanCandidate,
+): PlannedFileAction {
+  if (!isExistingFile(targetPath)) return "create";
+  if (conflictPolicy === "skip") return "skip";
+  if (conflictPolicy === "overwrite") return "overwrite";
+  if (candidate.category === "platform") return "merge";
+  return mode === "init" && candidate.projectRel === "AGENTS.md"
+    ? "merge"
+    : "skip";
 }
