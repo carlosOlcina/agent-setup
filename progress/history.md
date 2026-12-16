@@ -78,3 +78,12 @@
   - Updated all six affected test files (`modularity.test.ts`, `programmatic-api.test.ts`, `cli-commands.test.ts`, `interactive-flow.test.ts`, `package-contract.test.ts` with expanded dynamically constructed stale-alias/bin-key/global-install guards and regex self-assertions, and `pack-standalone.test.ts` with hermetic `npm_config_*`/`PATH` isolation, non-zero unlinked proof, local `node_modules/.bin/` shim verification, and offline `npm exec --offline --no -- @carlos-olcina/ia validate` execution), with `@carlos-olcina/ia` (`42/42` pass) and full workspace verification (`pnpm lint` 5/5, `pnpm check-types` 5/5, `pnpm test` 6/6, `pnpm build` 4/4) all green.
 - **Review & Sign-off:** Round 1 `CHANGES_REQUESTED` findings in `pack-standalone.test.ts`, `package-contract.test.ts`, and `progress/impl_npx-single-binary.md` were resolved; `reviewer` issued `APPROVED` in Round 2 (`progress/review_npx-single-binary.md`, independently corroborated with stub isolation probe `UNLINKED_EXIT=1` / `LINKED_EXIT=0`), human accepted at Gate 2, and feature transitioned to `"status": "done"` in `feature_list.json`.
 - **Reports:** `progress/impl_npx-single-binary.md`, `progress/review_npx-single-binary.md`.
+
+## 2026-12-16 — Feature `sdd-output-language` (`done`)
+
+- **Spec:** `specs/sdd-output-language/{requirements.md, design.md, tasks.md}`. Requirements R1–R10 are covered and tasks T1–T5 are complete.
+- **Delivered:** The interactive CLI offers English by default and Spanish as an alternative. It saves the choice per repository and carries it across platform additions. All nine platform configurations give agents explicit instructions for Spanish output. Validation accepts each feature's recorded EARS grammar and preserves validation for earlier English specs.
+- **Migration:** Spanish activation upgrades existing workflow guidance, including previous Gemini and GitHub Copilot entry instructions, while preserving local content. Explicit skip detects conflicts before writes.
+- **Verification:** Lint, typecheck, 91 tests, and build passed. Canonical project validation passed across all nine platforms. Standalone package verification covered Spanish installation and validation of mixed English and Spanish specs.
+- **Review and acceptance:** The reviewer issued `APPROVED` after the legacy migration correction. The user accepted the implementation and authorized closeout.
+- **Reports:** `progress/impl_sdd-output-language.md`, `progress/review_sdd-output-language.md`.

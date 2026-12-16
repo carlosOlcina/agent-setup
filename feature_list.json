@@ -113,6 +113,19 @@
         "Update all affected packages/cli tests (including package-contract.test.ts, modularity.test.ts, programmatic-api.test.ts, cli-commands.test.ts, interactive-flow.test.ts, and pack-standalone.test.ts, verifying single-bin packing and npx execution behavior) to assert the single \"olcina-ia\" binary, absence of \"olcina\", and npx-only help/output text while preserving all SOLID modularity invariants.",
         "Verify packages/cli lint, check-types, build, tests (including standalone pack test), and workspace verification commands (pnpm lint, pnpm check-types, pnpm test, pnpm build) all pass with zero stale active references to the removed \"olcina\" binary alias outside closed historical specs/progress records."
       ]
+    },
+    {
+      "name": "sdd-output-language",
+      "title": "Configure the SDD output language in the interactive installer",
+      "description": "Add a repository-level choice of English or Spanish in the interactive SDD installer and apply it to authored workflow output across installed agent platforms.",
+      "sdd": true,
+      "status": "done",
+      "acceptance_criteria": [
+        "Offer English and Spanish in the interactive SDD installer, default to English for repositories without a selection, and persist the choice for later sessions and platform additions.",
+        "Direct the installed SDD roles to use Spanish for workflow prose when selected while preserving stable workflow tokens and conventions.",
+        "Validate Spanish EARS and structural rules for declared Spanish features and retain existing English validation for legacy features.",
+        "Report invalid project and feature language settings with their file locations, avoid writes on dry run or cancellation, and preserve existing specs, progress history, and unrelated client settings during merge."
+      ]
     }
   ]
 }
