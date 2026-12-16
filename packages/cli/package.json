@@ -1,7 +1,7 @@
 {
   "name": "@carlos-olcina/ia",
   "version": "0.1.0",
-  "description": "Interactive multi-platform Spec Driven Development (SDD) harness CLI and library (binaries: olcina-ia, olcina).",
+  "description": "Interactive multi-platform Spec Driven Development (SDD) harness CLI and library (binary: olcina-ia).",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -39,8 +39,7 @@
     }
   },
   "bin": {
-    "olcina-ia": "./dist/cli.js",
-    "olcina": "./dist/cli.js"
+    "olcina-ia": "./dist/cli.js"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
