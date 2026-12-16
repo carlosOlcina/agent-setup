@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
-import * as olcinaApi from "olcina-ia";
+import * as olcinaApi from "@carlos-olcina/ia";
 import {
   type InterfaceDeclaration,
   type Node,
@@ -452,8 +452,7 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
     const cliPkg = JSON.parse(
       fs.readFileSync(path.join(CLI_PACKAGE_ROOT, "package.json"), "utf8"),
     ) as { bin?: Record<string, string> };
-    assert.equal(cliPkg.bin?.["olcina-ia"], "./dist/cli.js");
-    assert.equal(cliPkg.bin?.olcina, "./dist/cli.js");
+    assert.deepEqual(cliPkg.bin, { "olcina-ia": "./dist/cli.js" });
     assert.equal(
       fs.existsSync(path.join(CLI_PACKAGE_ROOT, "dist/cli.js")),
       true,
@@ -499,7 +498,7 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
     ] as const) {
       assert.ok(
         symbol in olcinaApi,
-        `Expected public export "${symbol}" from olcina-ia.`,
+        `Expected public export "${symbol}" from @carlos-olcina/ia.`,
       );
     }
   });

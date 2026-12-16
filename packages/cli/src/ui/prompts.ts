@@ -128,7 +128,7 @@ export async function runInteractiveFlow(
     );
     prompts.outro(
       c.red(
-        `${PACKAGE_NAME} finished with validation errors. Resolve the issues above and re-run \`${PACKAGE_NAME} validate\`.`,
+        `${PACKAGE_NAME} finished with validation errors. Resolve the issues above and re-run \`npx ${PACKAGE_NAME} validate\`.`,
       ),
     );
     return result;
@@ -146,7 +146,7 @@ export async function runInteractiveFlow(
   }
   prompts.outro(
     c.green(
-      `SDD harness ready! Run \`${PACKAGE_NAME} validate\` anytime to verify harness health.`,
+      `SDD harness ready! Run \`npx ${PACKAGE_NAME} validate\` anytime to verify harness health.`,
     ),
   );
   return result;

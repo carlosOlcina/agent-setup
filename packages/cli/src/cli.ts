@@ -52,7 +52,7 @@ export async function runCli(
   if (parsed.version) {
     return {
       exitCode: 0,
-      stdout: `${PACKAGE_NAME} v${PACKAGE_VERSION} (provisional)\n`,
+      stdout: `${PACKAGE_NAME} v${PACKAGE_VERSION}\n`,
       stderr: "",
     };
   }

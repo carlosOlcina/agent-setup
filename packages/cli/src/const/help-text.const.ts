@@ -1,11 +1,13 @@
 import { AGENT_PLATFORMS } from "./agent-platforms.const.js";
+import { CLI_BIN_NAMES } from "./cli-bin-names.const.js";
 import { PACKAGE_NAME } from "./package-name.const.js";
 
-export const HELP_TEXT = `Usage:
-  ${PACKAGE_NAME} [init|add|validate] [target-dir] [options]
-  olcina    [init|add|validate] [target-dir] [options]
+const [PRIMARY_BIN] = CLI_BIN_NAMES;
 
-Notice: "${PACKAGE_NAME}" and "olcina" are provisional package/binary names and may change in a future release.
+export const HELP_TEXT = `Usage:
+  npx ${PACKAGE_NAME} [init|add|validate] [target-dir] [options]
+
+Package: ${PACKAGE_NAME} (binary: ${PRIMARY_BIN})
 
 Subcommands:
   init        Initialize SDD harness, resolve placeholders, and configure selected platforms (default)

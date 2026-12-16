@@ -4,7 +4,7 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
-      "olcina-ia": ["./src/index.ts"]
+      "@carlos-olcina/ia": ["./src/index.ts"]
     },
     "types": ["node"]
   },

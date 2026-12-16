@@ -11,7 +11,7 @@ import {
   PACKAGE_VERSION,
   runCli,
   type ValidationResult,
-} from "olcina-ia";
+} from "@carlos-olcina/ia";
 import {
   CLI_PACKAGE_ROOT,
   createTempDir,
@@ -23,12 +23,38 @@ import {
 
 describe("CLI subcommands, non-interactive flags, JSON output, and error exit codes", () => {
   it("prints help and version cleanly with exit code 0 (R15)", async () => {
+    const removedAlias = `${"olc"}${"ina"}`;
+    const removedAliasPattern = new RegExp(
+      `(?<![a-zA-Z0-9-])${removedAlias}(?![a-zA-Z0-9-])`,
+    );
+    const globalInstallPattern = new RegExp(
+      `\\bnpm\\s+(?:install|i)\\s+-g\\b`,
+      "i",
+    );
+
     const helpOutcome = await runCli(["--help"]);
     assert.equal(helpOutcome.exitCode, 0);
     assert.equal(helpOutcome.stderr, "");
-    assert.match(helpOutcome.stdout, /olcina-ia/);
-    assert.match(helpOutcome.stdout, /olcina/);
-    assert.match(helpOutcome.stdout, /provisional/i);
+    const usageBlock = helpOutcome.stdout.match(/Usage:\n([\s\S]*?)\n\n/)?.[1];
+    assert.equal(
+      usageBlock,
+      "  npx @carlos-olcina/ia [init|add|validate] [target-dir] [options]",
+    );
+    assert.match(
+      helpOutcome.stdout,
+      /^Package: @carlos-olcina\/ia \(binary: olcina-ia\)$/m,
+    );
+    assert.doesNotMatch(
+      helpOutcome.stdout,
+      /^\s*olcina-ia\s+\[init\|add\|validate\]/m,
+    );
+    assert.doesNotMatch(
+      helpOutcome.stdout,
+      /^\s*@carlos-olcina\/ia\s+\[init\|add\|validate\]/m,
+    );
+    assert.doesNotMatch(helpOutcome.stdout, removedAliasPattern);
+    assert.doesNotMatch(helpOutcome.stdout, globalInstallPattern);
+    assert.doesNotMatch(helpOutcome.stdout, /provisional/i);
     assert.match(helpOutcome.stdout, /--platforms/);
     assert.match(helpOutcome.stdout, /--merge/);
     assert.match(
@@ -39,6 +65,8 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
 
     const shortHelp = await runCli(["-h"]);
     assert.equal(shortHelp.exitCode, 0);
+    assert.equal(shortHelp.stdout, helpOutcome.stdout);
+    assert.equal(shortHelp.stderr, "");
 
     const pkgManifest = JSON.parse(
       fs.readFileSync(path.join(CLI_PACKAGE_ROOT, "package.json"), "utf8"),
@@ -48,9 +76,18 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
     const versionOutcome = await runCli(["--version"]);
     assert.equal(versionOutcome.exitCode, 0);
     assert.equal(
-      versionOutcome.stdout.trim(),
-      `${PACKAGE_NAME} v${PACKAGE_VERSION} (provisional)`,
+      versionOutcome.stdout,
+      `${PACKAGE_NAME} v${PACKAGE_VERSION}\n`,
     );
+    assert.doesNotMatch(versionOutcome.stdout, /provisional/i);
+
+    const shortVersionOutcome = await runCli(["-v"]);
+    assert.equal(shortVersionOutcome.exitCode, 0);
+    assert.equal(
+      shortVersionOutcome.stdout,
+      `${PACKAGE_NAME} v${PACKAGE_VERSION}\n`,
+    );
+    assert.equal(shortVersionOutcome.stderr, "");
 
     const binVersionProc = spawnSync(
       process.execPath,
@@ -59,9 +96,10 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
     );
     assert.equal(binVersionProc.status, 0);
     assert.equal(
-      binVersionProc.stdout.trim(),
-      `${PACKAGE_NAME} v${pkgManifest.version} (provisional)`,
+      binVersionProc.stdout,
+      `${PACKAGE_NAME} v${pkgManifest.version}\n`,
     );
+    assert.doesNotMatch(binVersionProc.stdout, /provisional/i);
   });
 
   it("executes default init, add, validate, --dry-run, --no-validate, --skip-existing, --overwrite, and --json deterministically (R14, R15, R16)", async () => {
@@ -101,16 +139,43 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
       assert.equal(dryJson.writtenFiles.length, 0);
       assert.equal(fs.existsSync(path.join(targetDir, "AGENTS.md")), false);
 
+      // Dry-run text output prefix (R10)
+      const dryTextOutcome = await runCli(
+        ["init", "--yes", "--root", targetDir, "--platforms=claude", "--dry-run"],
+        { isTTY: false, color: false },
+      );
+      assert.equal(dryTextOutcome.exitCode, 0);
+      assert.match(dryTextOutcome.stdout, /^@carlos-olcina\/ia init \(dry-run\)/);
+
       // Non-interactive init with --no-validate
       const noValOutcome = await runCli(
         ["init", targetDir, "--yes", "--platforms", "claude", "--no-validate"],
         { isTTY: false, color: false },
       );
       assert.equal(noValOutcome.exitCode, 0);
-      assert.match(noValOutcome.stdout, /olcina-ia init complete/);
+      assert.match(noValOutcome.stdout, /^@carlos-olcina\/ia init complete/);
       assert.equal(
         fs.existsSync(path.join(targetDir, ".claude/settings.json")),
         true,
+      );
+
+      // Add dry-run and complete text output prefixes (R10)
+      const addDryTextOutcome = await runCli(
+        [
+          "add",
+          "--root",
+          targetDir,
+          "--platforms",
+          "codex",
+          "--yes",
+          "--dry-run",
+        ],
+        { isTTY: false, color: false },
+      );
+      assert.equal(addDryTextOutcome.exitCode, 0);
+      assert.match(
+        addDryTextOutcome.stdout,
+        /^@carlos-olcina\/ia add \(dry-run\)/,
       );
 
       // Add another platform with --skip-existing and --json
@@ -135,6 +200,25 @@ describe("CLI subcommands, non-interactive flags, JSON output, and error exit co
       assert.equal(
         fs.existsSync(path.join(targetDir, ".codex/config.toml")),
         true,
+      );
+
+      const addCompleteTextOutcome = await runCli(
+        [
+          "add",
+          "--root",
+          targetDir,
+          "--platforms",
+          "codex",
+          "--yes",
+          "--skip-existing",
+          "--no-validate",
+        ],
+        { isTTY: false, color: false },
+      );
+      assert.equal(addCompleteTextOutcome.exitCode, 0);
+      assert.match(
+        addCompleteTextOutcome.stdout,
+        /^@carlos-olcina\/ia add complete/,
       );
 
       // Overwrite AGENTS.md while preserving managed block

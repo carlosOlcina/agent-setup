@@ -1,10 +1,8 @@
-# `olcina-ia`
+# `@carlos-olcina/ia`
 
-> **Provisional Name Notice:** Both the npm package name (`olcina-ia`) and binary commands (`olcina-ia`, `olcina`) are **provisional** and likely to change in a future release before general availability.
+Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed programmatic library exposing the single `olcina-ia` binary for `npx @carlos-olcina/ia` usage.
 
-Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed programmatic library.
-
-`olcina-ia` installs, configures, extends, and validates the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`) across nine coding-agent platforms covering ten tools, bundling canonical templates and read-only validation logic into a standalone npm package with only `@clack/prompts` and `picocolors` at runtime.
+`@carlos-olcina/ia` installs, configures, extends, and validates the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`) across nine coding-agent platforms covering ten tools, bundling canonical templates and read-only validation logic from `@repo/agent-conf` (strictly private, zero-runtime-dependency, and read-only) into a standalone npm package with only `@clack/prompts` and `picocolors` at runtime.
 
 ## Supported Platforms (9 Platforms, 10 Tools)
 
@@ -22,22 +20,16 @@ Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed p
 
 ## Installation
 
-Requires **Node.js >= 24**.
+Requires **Node.js >= 24**. Run directly with `npx @carlos-olcina/ia` without global installation:
 
 ```bash
-# Provisional package and binary names (subject to rename)
-npx olcina-ia init
-# or
-npm install -g olcina-ia
-olcina-ia init
-olcina init
+npx @carlos-olcina/ia init
 ```
 
 ## CLI Usage
 
 ```text
-olcina-ia [init|add|validate] [target-dir] [options]
-olcina    [init|add|validate] [target-dir] [options]
+npx @carlos-olcina/ia [init|add|validate] [target-dir] [options]
 ```
 
 ### Subcommands
@@ -62,7 +54,7 @@ olcina    [init|add|validate] [target-dir] [options]
 
 ### Non-Destructive Client Configuration Merge & `ConfigConflictError`
 
-When existing platform configurations are present, `olcina-ia` defaults to `"merge"` via per-platform `PlatformStrategy` modules (`mergeContent` + `inspectAuxiliaryFiles`):
+When existing platform configurations are present, `@carlos-olcina/ia` defaults to `"merge"` via per-platform `PlatformStrategy` modules (`mergeContent` + `inspectAuxiliaryFiles`):
 
 - **JSON** (`.claude/settings.json`, root `.claude.json` when already present without creating it when absent, `.gemini/settings.json`, `.opencode/opencode.json`, `.dsh/package.json`, `.junie/config.json`): deep-merges required SDD defaults while preserving existing keys, nested objects, and arrays.
 - **TOML** (`.codex/config.toml`): deep-merges `[features]` (`multi_agent = true`) and `[agents]` (`enabled = true`, `max_concurrent_threads_per_session >= 1`) while preserving existing keys, custom tables, and arrays.
@@ -90,7 +82,7 @@ import {
   planHarnessInstallation,
   runCli,
   validateProjectHarness,
-} from "olcina-ia";
+} from "@carlos-olcina/ia";
 
 const detection = detectProjectContext("/path/to/repo");
 try {

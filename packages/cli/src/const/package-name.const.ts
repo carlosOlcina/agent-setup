@@ -1,2 +1,2 @@
-/** Provisional package name subject to rename in future releases. */
-export const PACKAGE_NAME = "olcina-ia";
+/** Public scoped npm package name published by packages/cli. */
+export const PACKAGE_NAME = "@carlos-olcina/ia";

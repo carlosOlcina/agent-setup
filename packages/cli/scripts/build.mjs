@@ -191,7 +191,7 @@ async function main() {
   });
 
   process.stdout.write(
-    `Built olcina-ia: bundled ${String(summary.checkedFiles)} template files across ${String(summary.checkedPlatforms.length)} platforms.\n`,
+    `Built @carlos-olcina/ia: bundled ${String(summary.checkedFiles)} template files across ${String(summary.checkedPlatforms.length)} platforms.\n`,
   );
 }
 
