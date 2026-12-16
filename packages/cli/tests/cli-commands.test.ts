@@ -23,17 +23,37 @@ import {
 
 describe("CLI subcommands, non-interactive flags, JSON output, and error exit codes", () => {
   it("prints help and version cleanly with exit code 0 (R15)", async () => {
+    const removedAlias = `${"olc"}${"ina"}`;
+    const removedAliasPattern = new RegExp(
+      `(?<![a-zA-Z0-9-])${removedAlias}(?![a-zA-Z0-9-])`,
+    );
+    const globalInstallPattern = new RegExp(
+      `\\bnpm\\s+(?:install|i)\\s+-g\\b`,
+      "i",
+    );
+
     const helpOutcome = await runCli(["--help"]);
     assert.equal(helpOutcome.exitCode, 0);
     assert.equal(helpOutcome.stderr, "");
-    assert.match(helpOutcome.stdout, /olcina-ia/);
-    assert.match(helpOutcome.stdout, /olcina/);
-    assert.match(helpOutcome.stdout, /npx @carlos-olcina\/ia/);
-    assert.match(helpOutcome.stdout, /@carlos-olcina\/ia/);
+    const usageBlock = helpOutcome.stdout.match(/Usage:\n([\s\S]*?)\n\n/)?.[1];
+    assert.equal(
+      usageBlock,
+      "  npx @carlos-olcina/ia [init|add|validate] [target-dir] [options]",
+    );
+    assert.match(
+      helpOutcome.stdout,
+      /^Package: @carlos-olcina\/ia \(binary: olcina-ia\)$/m,
+    );
+    assert.doesNotMatch(
+      helpOutcome.stdout,
+      /^\s*olcina-ia\s+\[init\|add\|validate\]/m,
+    );
     assert.doesNotMatch(
       helpOutcome.stdout,
       /^\s*@carlos-olcina\/ia\s+\[init\|add\|validate\]/m,
     );
+    assert.doesNotMatch(helpOutcome.stdout, removedAliasPattern);
+    assert.doesNotMatch(helpOutcome.stdout, globalInstallPattern);
     assert.doesNotMatch(helpOutcome.stdout, /provisional/i);
     assert.match(helpOutcome.stdout, /--platforms/);
     assert.match(helpOutcome.stdout, /--merge/);

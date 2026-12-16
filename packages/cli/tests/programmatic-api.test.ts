@@ -63,7 +63,7 @@ describe("typed programmatic API and emitted .d.ts isolation", () => {
   it("exports all documented constants, functions, and error classes (R18)", async () => {
     assert.equal(PACKAGE_NAME, "@carlos-olcina/ia");
     assert.match(PACKAGE_VERSION, /^\d+\.\d+\.\d+/);
-    assert.deepEqual(CLI_BIN_NAMES, ["olcina-ia", "olcina"]);
+    assert.deepEqual(CLI_BIN_NAMES, ["olcina-ia"]);
     assert.equal(AGENT_PLATFORMS.length, 9);
     assert.equal(SDD_AGENTS.length, 5);
     assert.equal(PLATFORM_ENTRY_FILES.claude, "CLAUDE.md");
