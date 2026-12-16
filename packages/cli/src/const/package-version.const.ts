@@ -14,7 +14,7 @@ function readPackageVersion(): string {
   } catch {
     // Fallback if package metadata cannot be read from disk.
   }
-  return "0.1.1";
+  return "0.2.0";
 }
 
 export const PACKAGE_VERSION: string = readPackageVersion();

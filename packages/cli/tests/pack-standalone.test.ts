@@ -252,8 +252,8 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
         .find((entry) => entry.endsWith(".tgz"));
       assert.equal(
         tgzName,
-        "carlos-olcina-ia-0.1.1.tgz",
-        "Expected scoped tarball carlos-olcina-ia-0.1.1.tgz produced by npm pack",
+        "carlos-olcina-ia-0.2.0.tgz",
+        "Expected scoped tarball carlos-olcina-ia-0.2.0.tgz produced by npm pack",
       );
 
       const isolatedNodeModules = path.join(isolatedDir, "node_modules");
@@ -293,7 +293,7 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
       };
 
       assert.equal(packedPkg.name, "@carlos-olcina/ia");
-      assert.equal(packedPkg.version, "0.1.1");
+      assert.equal(packedPkg.version, "0.2.0");
       assert.equal(packedPkg.private, false);
       assert.equal(packedPkg.publishConfig?.access, "public");
       assert.deepEqual(Object.keys(packedPkg.dependencies ?? {}).sort(), [

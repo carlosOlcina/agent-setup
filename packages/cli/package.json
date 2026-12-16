@@ -1,6 +1,6 @@
 {
   "name": "@carlos-olcina/ia",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Interactive multi-platform Spec Driven Development (SDD) harness CLI and library (binary: olcina-ia).",
   "private": false,
   "type": "module",
