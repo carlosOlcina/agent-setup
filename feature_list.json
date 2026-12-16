@@ -99,6 +99,20 @@
         "Update all packages/cli tests and test helpers (including standalone npm pack/unpack/import tests in pack-standalone.test.ts for scoped node_modules/@carlos-olcina/ia layout, package-contract.test.ts, modularity.test.ts, programmatic-api.test.ts, cli-commands.test.ts, interactive-flow.test.ts, and tsconfig-based imports) and preserve all SOLID modularity invariants.",
         "Verify packages/cli lint, typecheck, build, test suite (including standalone pack test), and confirm no stale active references to olcina-ia as the npm package name remain outside binary command names and closed historical specs/progress records."
       ]
+    },
+    {
+      "name": "npx-single-binary",
+      "title": "Simplify @carlos-olcina/ia to single olcina-ia binary for npx-only usage",
+      "description": "Remove the secondary olcina binary alias from @carlos-olcina/ia (packages/cli) so the package exposes only olcina-ia mapped to ./dist/cli.js (preserving direct npx @carlos-olcina/ia resolution without generic \"ia\" collision risk), and update CLI help text, interactive outro hints, README.md, docs/architecture.md, and tests to treat npx @carlos-olcina/ia as the sole documented CLI invocation while keeping @repo/agent-conf strictly private, zero-runtime-dependency, and read-only.",
+      "sdd": true,
+      "status": "done",
+      "acceptance_criteria": [
+        "Set packages/cli/package.json \"bin\" exclusively to { \"olcina-ia\": \"./dist/cli.js\" } (removing the \"olcina\" entry) and update \"description\" to reflect the single \"olcina-ia\" binary while keeping \"name\": \"@carlos-olcina/ia\", \"version\": \"0.1.0\", \"publishConfig.access\": \"public\", \"license\": \"MIT\", \"files\", \"exports\", and runtime dependencies (\"@clack/prompts\" and \"picocolors\" only).",
+        "Update CLI_BIN_NAMES in packages/cli/src/const/cli-bin-names.const.ts to the single-element readonly tuple [\"olcina-ia\"], and update HELP_TEXT and interactive outro hints (packages/cli/src/const/help-text.const.ts and packages/cli/src/ui/prompts.ts) so npx @carlos-olcina/ia is the primary documented CLI invocation with zero references to the removed \"olcina\" binary alias.",
+        "Update packages/cli/README.md and docs/architecture.md to document npx @carlos-olcina/ia as the sole CLI invocation (removing npm install -g and secondary \"olcina\" alias examples) and reflect the single \"olcina-ia\" binary entry while preserving the @repo/agent-conf private, zero-runtime-dependency, and read-only boundary.",
+        "Update all affected packages/cli tests (including package-contract.test.ts, modularity.test.ts, programmatic-api.test.ts, cli-commands.test.ts, interactive-flow.test.ts, and pack-standalone.test.ts, verifying single-bin packing and npx execution behavior) to assert the single \"olcina-ia\" binary, absence of \"olcina\", and npx-only help/output text while preserving all SOLID modularity invariants.",
+        "Verify packages/cli lint, check-types, build, tests (including standalone pack test), and workspace verification commands (pnpm lint, pnpm check-types, pnpm test, pnpm build) all pass with zero stale active references to the removed \"olcina\" binary alias outside closed historical specs/progress records."
+      ]
     }
   ]
 }

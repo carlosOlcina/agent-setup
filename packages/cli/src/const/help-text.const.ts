@@ -2,14 +2,12 @@ import { AGENT_PLATFORMS } from "./agent-platforms.const.js";
 import { CLI_BIN_NAMES } from "./cli-bin-names.const.js";
 import { PACKAGE_NAME } from "./package-name.const.js";
 
-const [PRIMARY_BIN, ALIAS_BIN] = CLI_BIN_NAMES;
+const [PRIMARY_BIN] = CLI_BIN_NAMES;
 
 export const HELP_TEXT = `Usage:
-  ${PRIMARY_BIN} [init|add|validate] [target-dir] [options]
-  ${ALIAS_BIN}    [init|add|validate] [target-dir] [options]
   npx ${PACKAGE_NAME} [init|add|validate] [target-dir] [options]
 
-Package: ${PACKAGE_NAME} (binaries: ${CLI_BIN_NAMES.join(", ")})
+Package: ${PACKAGE_NAME} (binary: ${PRIMARY_BIN})
 
 Subcommands:
   init        Initialize SDD harness, resolve placeholders, and configure selected platforms (default)

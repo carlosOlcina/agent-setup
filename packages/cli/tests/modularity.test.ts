@@ -452,8 +452,7 @@ describe("SOLID modular decomposition, interface isolation, const isolation, err
     const cliPkg = JSON.parse(
       fs.readFileSync(path.join(CLI_PACKAGE_ROOT, "package.json"), "utf8"),
     ) as { bin?: Record<string, string> };
-    assert.equal(cliPkg.bin?.["olcina-ia"], "./dist/cli.js");
-    assert.equal(cliPkg.bin?.olcina, "./dist/cli.js");
+    assert.deepEqual(cliPkg.bin, { "olcina-ia": "./dist/cli.js" });
     assert.equal(
       fs.existsSync(path.join(CLI_PACKAGE_ROOT, "dist/cli.js")),
       true,

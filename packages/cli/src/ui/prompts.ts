@@ -1,5 +1,5 @@
 import path from "node:path";
-import { CLI_BIN_NAMES, PACKAGE_NAME } from "../const/index.js";
+import { PACKAGE_NAME } from "../const/index.js";
 import { detectProjectContext } from "../core/detect/index.js";
 import { executeHarnessPlan } from "../core/installer.js";
 import { validateNonEmptyText } from "../core/placeholders/index.js";
@@ -21,7 +21,6 @@ export async function runInteractiveFlow(
 ): Promise<HarnessOperationResult> {
   const prompts = options.promptAdapter ?? createClackPromptAdapter();
   const c = createColorizer(options.color);
-  const primaryBin = CLI_BIN_NAMES[0];
 
   prompts.intro(formatBanner({ color: options.color }));
 
@@ -129,7 +128,7 @@ export async function runInteractiveFlow(
     );
     prompts.outro(
       c.red(
-        `${PACKAGE_NAME} finished with validation errors. Resolve the issues above and re-run \`${primaryBin} validate\`.`,
+        `${PACKAGE_NAME} finished with validation errors. Resolve the issues above and re-run \`npx ${PACKAGE_NAME} validate\`.`,
       ),
     );
     return result;
@@ -147,7 +146,7 @@ export async function runInteractiveFlow(
   }
   prompts.outro(
     c.green(
-      `SDD harness ready! Run \`${primaryBin} validate\` anytime to verify harness health.`,
+      `SDD harness ready! Run \`npx ${PACKAGE_NAME} validate\` anytime to verify harness health.`,
     ),
   );
   return result;

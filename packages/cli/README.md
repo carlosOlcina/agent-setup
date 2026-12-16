@@ -1,6 +1,6 @@
 # `@carlos-olcina/ia`
 
-Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed programmatic library exposing the `olcina-ia` and `olcina` binaries.
+Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed programmatic library exposing the single `olcina-ia` binary for `npx @carlos-olcina/ia` usage.
 
 `@carlos-olcina/ia` installs, configures, extends, and validates the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`) across nine coding-agent platforms covering ten tools, bundling canonical templates and read-only validation logic from `@repo/agent-conf` (strictly private, zero-runtime-dependency, and read-only) into a standalone npm package with only `@clack/prompts` and `picocolors` at runtime.
 
@@ -20,21 +20,15 @@ Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed p
 
 ## Installation
 
-Requires **Node.js >= 24**.
+Requires **Node.js >= 24**. Run directly with `npx @carlos-olcina/ia` without global installation:
 
 ```bash
 npx @carlos-olcina/ia init
-# or
-npm install -g @carlos-olcina/ia
-olcina-ia init
-olcina init
 ```
 
 ## CLI Usage
 
 ```text
-olcina-ia [init|add|validate] [target-dir] [options]
-olcina    [init|add|validate] [target-dir] [options]
 npx @carlos-olcina/ia [init|add|validate] [target-dir] [options]
 ```
 

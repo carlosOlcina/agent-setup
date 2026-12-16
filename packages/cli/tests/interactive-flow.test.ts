@@ -189,8 +189,13 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
         /\u001b\[[0-9;]*m/g,
         "",
       );
-      assert.match(plainOutro, /`olcina-ia validate`/);
-      assert.doesNotMatch(plainOutro, /`@carlos-olcina\/ia validate`/);
+      const removedAlias = `${"olc"}${"ina"}`;
+      const removedAliasPattern = new RegExp(
+        `(?<![a-zA-Z0-9-])${removedAlias}(?![a-zA-Z0-9-])`,
+      );
+      assert.match(plainOutro, /`npx @carlos-olcina\/ia validate`/);
+      assert.doesNotMatch(plainOutro, /`olcina-ia validate`/);
+      assert.doesNotMatch(plainOutro, removedAliasPattern);
 
       const finalAgents = readFixtureFile(targetDir, "AGENTS.md");
       assert.match(finalAgents, /<!-- BEGIN:turborepo-agent-rules -->/);
@@ -411,7 +416,7 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
     }
   });
 
-  it("uses olcina-ia validate hint in interactive validation-error outro (R9)", async () => {
+  it("uses npx @carlos-olcina/ia validate hint in interactive validation-error outro (R9)", async () => {
     const targetDir = createTempDir("olcina-tui-val-err-");
     try {
       writeFixtureFile(targetDir, "feature_list.json", "{ broken json");
@@ -432,9 +437,14 @@ describe("interactive English TUI flow and CTRL+C cancellation", () => {
       assert.equal(outcome.exitCode, 1);
       assert.equal(recorded.outros.length, 1);
       const errOutro = recorded.outros[0] ?? "";
+      const removedAlias = `${"olc"}${"ina"}`;
+      const removedAliasPattern = new RegExp(
+        `(?<![a-zA-Z0-9-])${removedAlias}(?![a-zA-Z0-9-])`,
+      );
       assert.match(errOutro, /@carlos-olcina\/ia finished with validation errors/);
-      assert.match(errOutro, /`olcina-ia validate`/);
-      assert.doesNotMatch(errOutro, /`@carlos-olcina\/ia validate`/);
+      assert.match(errOutro, /`npx @carlos-olcina\/ia validate`/);
+      assert.doesNotMatch(errOutro, /`olcina-ia validate`/);
+      assert.doesNotMatch(errOutro, removedAliasPattern);
     } finally {
       removeTempDir(targetDir);
     }

@@ -9,12 +9,12 @@
 
 ## Plan
 
-_(No active tasks.)_
+_(none)_
 
 ## Log
 
-_(No events recorded yet.)_
+_(none)_
 
 ## Next Step
 
-_(Waiting for next feature.)_
+_(none)_
