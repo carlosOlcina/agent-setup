@@ -4,6 +4,79 @@ Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed p
 
 `@carlos-olcina/ia` installs, configures, extends, and validates the pure English 5-agent SDD harness (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`) across nine coding-agent platforms covering ten tools, bundling canonical templates and read-only validation logic from `@repo/agent-conf` (strictly private, zero-runtime-dependency, and read-only) into a standalone npm package with only `@clack/prompts` and `picocolors` at runtime.
 
+## For coding agents
+
+Use the [Olcina-IA documentation](https://ia.carlosolcina.dev/docs) and its read-only MCP for accurate installation, configuration, and workflow guidance.
+Once deployed, the public Streamable HTTP endpoint is `https://ia.carlosolcina.dev/docs/mcp`.
+
+**Codex**
+
+```bash
+codex mcp add olcinaDocs --url https://ia.carlosolcina.dev/docs/mcp
+codex mcp list
+```
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http olcinaDocs https://ia.carlosolcina.dev/docs/mcp
+claude mcp list
+```
+
+**Cursor** — add this to `.cursor/mcp.json` and enable the server in Cursor settings.
+
+```json
+{
+  "mcpServers": {
+    "olcinaDocs": {
+      "url": "https://ia.carlosolcina.dev/docs/mcp"
+    }
+  }
+}
+```
+
+**VS Code with GitHub Copilot** — use MCP: Add Server and select HTTP, or add this to the workspace `.mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "olcinaDocs": {
+      "type": "http",
+      "url": "https://ia.carlosolcina.dev/docs/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+After connecting, use these MCP tools.
+
+- `search_docs` with `{ "query": "configuration" }` to find relevant guides.
+- `get_doc` with `{ "id": "getting-started" }` to read a complete guide.
+- `get_platform_setup` with `{ "platform": "codex" }` to get setup instructions for the selected platform.
+
+The MCP supplies documentation. Use the CLI to configure the SDD harness in the target repository.
+If the MCP is unavailable, consult the documentation or the CLI reference below and report the connection state to the human.
+
+### Configure the project with the human
+
+Follow these steps when asked to install or configure Olcina-IA.
+
+1. **Understand the human's intent before configuring the project.** Ask what they want to build or achieve, who will use it, which capabilities matter, and what constraints apply. Summarize the understood scope and ask targeted follow-up questions for missing information, using the original prompt and existing repository context wherever possible.
+2. **Inspect the repository.** Identify its actual stack, directory structure, package manager, architectural boundaries, existing agent configurations, and available lint, typecheck, test, build and formatting commands. Consult the MCP documentation for the relevant platform and installer behavior.
+3. **Prepare the installer inputs.** Write a specific, complete **Project description** from the human's original prompt and clarified requirements. Include the project's purpose, intended users, core functionality, and meaningful constraints. Write an architecture summary based on the actual repository evidence and the agreed target architecture, identifying planned components as such. Confirm the selected coding-agent platforms, English or Spanish workflow output, and verification commands that really apply to the project.
+4. **Review and install.** Explain the planned configuration to the human and resolve any remaining uncertainty. Preview with `npx @carlos-olcina/ia init --dry-run`, entering the agreed custom inputs. The default `--merge` policy preserves existing client settings. Use interactive `init` for customized setup. Confirm the auto-detected defaults before using `--yes`. Use `add` for additional platforms in an existing harness. Run `npx @carlos-olcina/ia validate` to check the resulting configuration.
+
+The typed `initHarness` API also accepts `adapterValues.PROJECT_DESCRIPTION`, `adapterValues.PROJECT_ARCHITECTURE_SUMMARY`, and `outputLanguage` (`"en"` or `"es"`) for programmatic installation.
+
+**Example human prompt**
+
+> Set up Olcina-IA for Codex in this repository. I am creating an inventory app for small-warehouse operators to track stock, receive shipments, and see low-stock alerts. Stock must never become negative. Keep the existing technology stack, avoid paid external services, and write SDD workflow output in Spanish.
+
+**Project description**
+
+> An inventory management application for small-warehouse operators to maintain current stock levels, record incoming shipments, and identify items below their stock threshold. Stock adjustments must prevent negative quantities. The application will use the existing repository stack and operate without paid external services.
+
 ## Supported Platforms (9 Platforms, 10 Tools)
 
 | Platform ID | Tool(s)                                    | Generated Project Files                                                  |

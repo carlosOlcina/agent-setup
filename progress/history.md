@@ -96,3 +96,9 @@
 - **Review and acceptance:** The reviewer issued `APPROVED` after strengthening legacy MCP tool discovery assertions. The user accepted the implementation and authorized closeout.
 - **Preview:** The documentation landing page and MCP initialization were verified on the local production preview. No remote deployment was performed.
 - **Reports:** `progress/impl_documentation-mcp.md`, `progress/review_documentation-mcp.md`.
+
+## 2026-12-18 — Documentation MCP npm README follow-up
+
+- **Delivered:** Added a prominent coding-agent guide to `packages/cli/README.md`, with direct MCP setup examples for four clients, all three documented MCP tools, user-driven project description and architecture guidance, and interactive CLI installation and validation. The intended public URL is `https://ia.carlosolcina.dev/docs/mcp`; availability remains pending deployment.
+- **Verification:** Workspace lint (5/5), typecheck (5/5), test (7/7, including 47 CLI tests and standalone package verification), and build (4/4) passed. Canonical project validation passed for 90 files with zero errors and warnings. Diff check passed.
+- **Review:** Reviewer issued `APPROVED`. Documentation-only maintenance within the existing feature PR; the feature remains `done`.
