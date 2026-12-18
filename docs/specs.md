@@ -10,13 +10,13 @@ folder as soon as it leaves `pending`:
 
 ```text
 specs/<feature-name>/
-├── requirements.md   # WHAT is needed (strict English EARS notation)
+├── requirements.md   # WHAT is needed (strict EARS notation)
 ├── design.md         # HOW it will be built (technical decisions)
 └── tasks.md          # Concrete ordered implementation checklist
 ```
 
 The `<feature-name>` matches the `name` field in `feature_list.json`. All three
-spec files are authored strictly in **English**.
+spec files use the feature's effective output language.
 
 ## Feature Statuses
 
@@ -52,11 +52,9 @@ pending → [spec_author] → spec_ready → ⏸ HUMAN APPROVES → in_progress
        → [implementer: done] → [commiter: commits + PR]
 ```
 
-## `requirements.md` — Strict English EARS
+## `requirements.md` — Strict EARS
 
-Requirements are written strictly in English using **EARS** (Easy Approach to
-Requirements Syntax). Every requirement is a numbered item using one of these
-five patterns:
+Requirements use **EARS** (Easy Approach to Requirements Syntax). Each numbered requirement uses one of five patterns. For English, the patterns are:
 
 | Pattern | Template |
 |---|---|
@@ -70,8 +68,8 @@ Hard rules:
 
 - Each requirement has a sequential, stable ID: `R1`, `R2`, ...
 - Each requirement must be verifiable by at least one concrete automated test.
-- Never combine multiple `SHALL` clauses in one requirement. Split into separate IDs instead.
-- Never use weak or ambiguous verbs (`can`, `could`, `may`, `might`, `should`, `support`, `supports`). Use only `SHALL` or `SHALL NOT`.
+- Never combine multiple normative clauses in one requirement. Split into separate IDs instead.
+- Never use weak or ambiguous verbs (`can`, `could`, `may`, `might`, `should`, `support`, `supports`). For English, use only `SHALL` or `SHALL NOT`.
 
 ## `design.md` — Technical Decisions
 
@@ -97,3 +95,17 @@ at least one `R<n>` that it covers, and together `T1..Tm` cover every `R1..Rn`.
 - Every test added or updated for the feature maps to an `R<n>` in its spec.
 - Every `R<n>` has at least one concrete test in the project's automated test suite.
 - `reviewer` explicitly verifies this mapping and rejects the feature if any gap exists.
+
+## SDD Output Language
+
+Use the project setting in `sdd.config.json` for newly opened features. Set `sdd_language` to `en` or `es` when opening a feature. Existing features without this field use English. Revisions use the feature's recorded setting. The Spanish forms are shown below. In each pattern `NO` is optional before the normative verb.
+
+```text
+El sistema DEBERÁ <acción>.
+CUANDO <evento>, el sistema DEBERÁ <acción>.
+MIENTRAS <estado>, el sistema DEBERÁ <acción>.
+DONDE <opción>, el sistema DEBERÁ <acción>.
+SI <situación>, ENTONCES el sistema DEBERÁ <acción>.
+```
+
+Use one uppercase normative clause per requirement and avoid weak verbs. Keep requirement and task IDs, file paths, and status values stable.

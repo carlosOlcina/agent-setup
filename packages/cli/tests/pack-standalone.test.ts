@@ -5,7 +5,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import process from "node:process";
 import { describe, it } from "node:test";
-import type { HarnessOperationResult, ValidationResult } from "@carlos-olcina/ia";
+import type {
+  HarnessOperationResult,
+  ValidationResult,
+} from "@carlos-olcina/ia";
 import {
   CLI_PACKAGE_ROOT,
   createTempDir,
@@ -135,9 +138,7 @@ function buildIsolatedNpmEnv(
     blockedDirs.add(path.resolve(globalPrefixRaw, "bin").toLowerCase());
   }
   if (process.platform === "win32" && process.env.APPDATA !== undefined) {
-    blockedDirs.add(
-      path.resolve(process.env.APPDATA, "npm").toLowerCase(),
-    );
+    blockedDirs.add(path.resolve(process.env.APPDATA, "npm").toLowerCase());
   }
 
   const cliNames = ["olcina-ia", removedAlias];
@@ -251,8 +252,8 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
         .find((entry) => entry.endsWith(".tgz"));
       assert.equal(
         tgzName,
-        "carlos-olcina-ia-0.1.1.tgz",
-        "Expected scoped tarball carlos-olcina-ia-0.1.1.tgz produced by npm pack",
+        "carlos-olcina-ia-0.2.0.tgz",
+        "Expected scoped tarball carlos-olcina-ia-0.2.0.tgz produced by npm pack",
       );
 
       const isolatedNodeModules = path.join(isolatedDir, "node_modules");
@@ -292,7 +293,7 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
       };
 
       assert.equal(packedPkg.name, "@carlos-olcina/ia");
-      assert.equal(packedPkg.version, "0.1.1");
+      assert.equal(packedPkg.version, "0.2.0");
       assert.equal(packedPkg.private, false);
       assert.equal(packedPkg.publishConfig?.access, "public");
       assert.deepEqual(Object.keys(packedPkg.dependencies ?? {}).sort(), [
@@ -513,9 +514,24 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
 
       // Execute standalone programmatic ESM API imported from "@carlos-olcina/ia" inside isolatedDir
       const apiRunnerScript = [
+        'import fs from "node:fs";',
+        'import path from "node:path";',
         'import { initHarness, validateProjectHarness } from "@carlos-olcina/ia";',
-        `const res = await initHarness({ rootDir: ${JSON.stringify(targetRepoApi)}, platforms: ["agents", "opencode", "dsh"] });`,
-        `const val = validateProjectHarness({ rootDir: ${JSON.stringify(targetRepoApi)} });`,
+        `const rootDir = ${JSON.stringify(targetRepoApi)};`,
+        'const res = await initHarness({ rootDir, platforms: ["agents", "opencode", "dsh"], outputLanguage: "es" });',
+        'const featureListPath = path.join(rootDir, "feature_list.json");',
+        'const featureList = JSON.parse(fs.readFileSync(featureListPath, "utf8"));',
+        'const writeSpec = (name, file, text) => fs.writeFileSync(path.join(rootDir, "specs", name, file), text, "utf8");',
+        'for (const [name, spanish] of [["english", false], ["spanish", true]]) {',
+        '  featureList.features.push({ name, title: name, description: "Test", sdd: true, status: "done", acceptance_criteria: ["Test"], ...(spanish ? { sdd_language: "es" } : {}) });',
+        '  fs.mkdirSync(path.join(rootDir, "specs", name));',
+        '  writeSpec(name, "requirements.md", spanish ? "- **R1:** El sistema DEBERÁ guardar la selección.\\n" : "- **R1:** The system SHALL save output.\\n");',
+        '  writeSpec(name, "design.md", spanish ? "# Diseño\\n## Archivos\\n## Contrato\\n## Error\\n## Alternativas\\n- Aplazar el aviso oculta el fallo.\\n" : "# Design\\n## Files\\n## Contracts\\n## Errors\\n## Alternatives\\n- Deferred reports hide failures.\\n");',
+        '  writeSpec(name, "tasks.md", spanish ? "# Tareas\\n- [x] T1 Guardar la selección. (R1)\\n" : "# Tasks\\n- [x] T1 Save output. (R1)\\n");',
+        "}",
+        'fs.writeFileSync(featureListPath, JSON.stringify(featureList), "utf8");',
+        "const val = validateProjectHarness({ rootDir });",
+        "if (!val.valid) throw new Error(JSON.stringify(val.issues));",
         "process.stdout.write(JSON.stringify({ valid: Boolean(res.validation?.valid && val.valid), platforms: val.summary.checkedPlatforms }));",
       ].join("\n");
 
@@ -535,6 +551,12 @@ describe("standalone npm pack tarball execution outside the monorepo", () => {
       };
       assert.equal(apiParsed.valid, true);
       assert.deepEqual(apiParsed.platforms, ["agents", "opencode", "dsh"]);
+      assert.deepEqual(
+        JSON.parse(
+          fs.readFileSync(path.join(targetRepoApi, "sdd.config.json"), "utf8"),
+        ),
+        { outputLanguage: "es" },
+      );
     } finally {
       removeTempDir(packDir);
       removeTempDir(isolatedDir);

@@ -26,6 +26,7 @@ export type {
   PlanHarnessOptions,
   PlannedFileAction,
   PlannedFileOperation,
+  SddOutputLanguage,
 } from "./harness.interface.js";
 export type {
   ConfigConflictItem,

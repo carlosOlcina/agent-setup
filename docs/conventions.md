@@ -5,7 +5,7 @@
 
 ## Language and Communication
 
-- **Code, identifiers, comments, SDD templates, specs (`AGENTS.md`, `docs/`, `specs/`, `progress/`), and commit messages:** strictly in **English**.
+- **Code, identifiers, comments, and reusable SDD templates:** strictly in **English**.
 - **Commits:** **Conventional Commits** format (`<type>[scope]: <imperative description>`).
 
 ## TypeScript / JavaScript
@@ -70,3 +70,7 @@ export function Card({ title, children }: CardProps) {
 - **Dedicated Errors Isolation (`errors/`):** Isolate exported and shared custom error classes inside a dedicated `errors/` directory with one error class per `*.error.ts` module re-exported through a barrel `errors/index.ts` instead of maintaining a monolithic `errors.ts`. Keep sibling `*.error.ts` modules independent of `errors/index.js`.
 - **Cohesion & Module Size Targets:** Target cohesive behavioral source files under ~200 lines (hard ceiling `<= 250` lines across behavioral, constant, and error modules) and well under `8` focused functions per file (`<= 8` functions per file).
 - **Shared Utilities (DRY):** Extract reused cross-module primitives (such as filesystem predicates in `fs.util.ts`) into shared `*.util.ts` modules rather than duplicating helper functions across modules.
+
+## SDD Output Language
+
+Write workflow prose and Conventional Commit descriptions in the effective language defined in `docs/specs.md`. Keep Conventional Commit types and workflow identifiers stable.

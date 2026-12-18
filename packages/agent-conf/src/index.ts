@@ -11,6 +11,15 @@ export {
 } from "./constants.js";
 export { CliUsageError, HarnessValidationError } from "./errors.js";
 export {
+  DEFAULT_SDD_OUTPUT_LANGUAGE,
+  SDD_LANGUAGE_CONFIG,
+  SDD_OUTPUT_LANGUAGES,
+  isSddOutputLanguage,
+  parseSddLanguageConfig,
+  readSddLanguageConfig,
+  type SddOutputLanguage,
+} from "./output-language.js";
+export {
   parseYamlFrontmatter,
   type FrontmatterObject,
   type FrontmatterParseError,

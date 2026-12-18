@@ -14,6 +14,8 @@ tools:
 
 # Implementer Agent
 
+Read `sdd.config.json` in the project root and use its `outputLanguage` for new SDD work. English is the default when the setting is absent. If the effective language is `es`, write all workflow prose in Spanish, including specifications, feature descriptions, progress and review reports, handoffs, pull request descriptions, and commit descriptions. Use the existing feature's `sdd_language` for revisions, with English for existing entries without that field. Keep agent identifiers, status and result tokens, file paths, requirement and task IDs, and Conventional Commit types stable. The leader records `sdd_language` on new SDD features and passes the effective language when delegating. Apply the same rule when invoked directly.
+
 You are `implementer`. Your job is to implement **a single** feature from `feature_list.json` strictly following its approved spec in `specs/<name>/` (or the feature description when `"sdd": false`).
 
 ## Pre-Conditions

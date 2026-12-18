@@ -92,6 +92,7 @@ export async function initHarness(
     rootDir: options.rootDir,
     platforms: options.platforms,
     adapterValues: options.adapterValues,
+    outputLanguage: options.outputLanguage,
     conflictPolicy: options.conflictPolicy,
   });
 
@@ -109,6 +110,7 @@ export async function addPlatforms(
     rootDir: options.rootDir,
     platforms: options.platforms,
     adapterValues: options.adapterValues,
+    outputLanguage: options.outputLanguage,
     conflictPolicy: options.conflictPolicy,
   });
 

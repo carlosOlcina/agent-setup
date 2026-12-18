@@ -22,7 +22,7 @@
 | `specs/<feature>/`                                          | `requirements.md` + `design.md` + `tasks.md` (Kiro-style)                                                                                             | Before implementing any `"sdd": true` feature                        |
 | `docs/architecture.md`                                      | Project architecture, module/layer layout, and quality standards                                                                                      | Before designing or implementing                                     |
 | `docs/conventions.md`                                       | Style, naming, structure, error-handling, and testing conventions                                                                                     | Before writing code                                                  |
-| `docs/specs.md`                                             | SDD workflow: strict English EARS notation, the 3 spec files, human gates, and PR closeout                                                            | Before authoring or reviewing a spec                                 |
+| `docs/specs.md`                                             | SDD workflow: strict EARS notation, the 3 spec files, human gates, and PR closeout                                                            | Before authoring or reviewing a spec                                 |
 | `docs/verification.md`                                      | Exact verification commands and requirement traceability rules                                                                                        | Before declaring any task `done`                                     |
 | `CHECKPOINTS.md`                                            | Objective C1–C6 criteria for a healthy final state                                                                                                    | For self-check and review                                            |
 | `.agents/agents/` and `.agents/rules/`                      | Unified Antigravity and universal `.agents` standard (`leader`, `spec_author`, `implementer`, `reviewer`, `commiter`, plus always-on `sdd-leader.md`) | When orchestrating work in Antigravity or `.agents`-compatible tools |
@@ -58,7 +58,7 @@ pending → [spec_author] → spec_ready → ⏸ HUMAN APPROVES → in_progress
 ```
 
 1. `leader` locates the first `pending` feature with `"sdd": true` (or coordinates based on current state in `feature_list.json`).
-2. `leader` invokes `spec_author`, who creates `specs/<name>/{requirements,design,tasks}.md` in English and transitions status to `spec_ready`.
+2. `leader` invokes `spec_author`, who creates `specs/<name>/{requirements,design,tasks}.md` in the effective output language and transitions status to `spec_ready`.
 3. **Pause.** The human reviews `specs/<name>/` and approves (or requests revisions).
 4. Once approved, `leader` changes status to `in_progress` and invokes `implementer`.
 5. `implementer` executes `tasks.md` in order, checking off `[x]` each completed task.
@@ -86,7 +86,7 @@ Before finishing a session:
 
 ## 7. General Engineering and Style Rules
 
-- Always use **English** in code, identifiers, comments, SDD templates, specs, and commit messages.
+- Use English in code, identifiers, comments, and reusable SDD templates. Use the effective output language for workflow prose.
 - Favor simplicity over complexity (KISS), eliminate duplication (DRY), and apply SOLID where it improves clarity.
 - Write self-explanatory code; avoid redundant comments that merely restate what the code does.
 - Use descriptive names for variables, functions, classes, and files; avoid non-standard abbreviations.
@@ -97,3 +97,7 @@ Before finishing a session:
 - Handle errors explicitly and consistently; never assume nullable or missing values without validation.
 - Use the strictest typing and contract enforcement available in the project language; avoid unsafe wildcard types.
 - Do not modify files unrelated to the active feature or break public APIs without justification; deliver complete solutions without unresolved TODOs.
+
+## SDD Output Language
+
+Read `sdd.config.json` in the project root and use its `outputLanguage` for new SDD work. English is the default when the setting is absent. If the effective language is `es`, write all workflow prose in Spanish, including specifications, feature descriptions, progress and review reports, handoffs, pull request descriptions, and commit descriptions. Use the existing feature's `sdd_language` for revisions, with English for existing entries without that field. Keep agent identifiers, status and result tokens, file paths, requirement and task IDs, and Conventional Commit types stable. The leader records `sdd_language` on new SDD features and passes the effective language when delegating. Apply the same rule when invoked directly.

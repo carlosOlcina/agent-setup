@@ -42,9 +42,9 @@
 ## C6 — Spec Driven Development
 
 - [ ] Every `"sdd": true` feature in `spec_ready`, `in_progress`, or `done` status
-      has its `specs/<name>/` folder containing all three English spec files:
+      has its `specs/<name>/` folder containing all three spec files in the feature's output language:
       `requirements.md`, `design.md`, and `tasks.md`.
-- [ ] `requirements.md` uses strict English EARS notation (`SHALL` / `SHALL NOT`, see `docs/specs.md`).
+- [ ] `requirements.md` uses strict EARS notation for the feature's output language (see `docs/specs.md`).
 - [ ] Every `done` feature with `"sdd": true` has all tasks checked `[x]` in `tasks.md`
       (or an explicit documented deviation in `progress/impl_<name>.md`).
 - [ ] Every `R<n>` in `requirements.md` is covered by at least one concrete automated test
