@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/create-next-app).
+# Olcina-IA documentation
 
-## Getting Started
+The Next.js documentation service runs under the existing /docs base path.
+It publishes the same curated guide catalog on the website and through the
+read-only Model Context Protocol server.
 
-First, run the development server:
+## Local development
+
+From the repository root, with Node.js >= 24 and pnpm installed:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm --filter docs dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3001/docs for the documentation and connect native
+Streamable HTTP MCP clients to http://localhost:3001/docs/mcp.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+codex mcp add olcinaDocs --url http://localhost:3001/docs/mcp
+codex mcp list
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Inter, a custom Google Font.
+The landing page includes connection instructions for Codex, Claude Code,
+Cursor, and VS Code with GitHub Copilot.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+The existing Vercel docs service serves /docs and /docs/(.*), including
+/docs/mcp. For a custom domain, set DOCS_PUBLIC_ORIGIN to its absolute
+HTTPS origin, for example https://example.com, without a path. Vercel's
+deployment URL is used when the setting is absent, and the local origin
+is used in local development. The public endpoint is always that origin
+plus /docs/mcp.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The endpoint is unauthenticated, stateless, and read-only. It implements
+Streamable HTTP for the 2026-07-28 protocol and stateless 2025-era clients.
+Requests carrying an Origin header must match the configured public origin.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Catalog
 
-## Deploy on Vercel
+Public content is explicitly registered in lib/content and lib/catalog.ts.
+The website and MCP Markdown formatter read the same structured guides.
+The three tools are search_docs, get_doc and get_platform_setup.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To verify changes from the workspace root:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm lint
+pnpm check-types
+pnpm test
+pnpm build
+```
+
+The docs tests include catalog coverage, real JSON-RPC exchanges and requests
+against a built Next.js server.

@@ -1,186 +1,292 @@
-.page {
-  --gray-rgb: 0, 0, 0;
-  --gray-alpha-200: rgba(var(--gray-rgb), 0.08);
-  --gray-alpha-100: rgba(var(--gray-rgb), 0.05);
-
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-
+.container {
+  max-width: 1160px;
+  margin: auto;
+  padding: 64px 30px 84px;
+}
+.hero {
   display: grid;
-  grid-template-rows: 20px 1fr 20px;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr);
   align-items: center;
-  justify-items: center;
-  min-height: 100svh;
-  padding: 80px;
-  gap: 64px;
-  font-synthesis: none;
+  gap: 52px;
+  padding: 24px 0 56px;
 }
-
-@media (prefers-color-scheme: dark) {
-  .page {
-    --gray-rgb: 255, 255, 255;
-    --gray-alpha-200: rgba(var(--gray-rgb), 0.145);
-    --gray-alpha-100: rgba(var(--gray-rgb), 0.06);
-
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-  }
+.eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
 }
-
-.main {
+.hero h1,
+.guideArticle h1 {
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  font-weight: 650;
+}
+.lead {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 580px;
+  margin-top: 22px;
+}
+.actions {
   display: flex;
-  flex-direction: column;
-  gap: 32px;
-  grid-row-start: 2;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 30px;
 }
-
-.main ol {
-  font-family: var(--font-geist-mono);
-  padding-left: 0;
-  margin: 0;
-  font-size: 14px;
-  line-height: 24px;
-  letter-spacing: -0.01em;
-  list-style-position: inside;
-}
-
-.main li:not(:last-of-type) {
-  margin-bottom: 8px;
-}
-
-.main code {
-  font-family: inherit;
-  background: var(--gray-alpha-100);
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-weight: 600;
-}
-
-.ctas {
-  display: flex;
-  gap: 16px;
-}
-
-.ctas a {
-  appearance: none;
-  border-radius: 128px;
-  height: 48px;
-  padding: 0 20px;
-  font-family: var(--font-geist-sans);
-  border: 1px solid transparent;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 500;
-}
-
-a.primary {
-  background: var(--foreground);
-  color: var(--background);
-  gap: 8px;
-}
-
-a.secondary {
-  border-color: var(--gray-alpha-200);
-  min-width: 180px;
-}
-
-button.secondary {
-  appearance: none;
-  border-radius: 128px;
-  height: 48px;
-  padding: 0 20px;
-  font-family: var(--font-geist-sans);
-  border: 1px solid transparent;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 500;
-  background: transparent;
-  border-color: var(--gray-alpha-200);
-  min-width: 180px;
-}
-
-.footer {
-  font-family: var(--font-geist-sans);
-  grid-row-start: 3;
-  display: flex;
+.primary,
+.secondary {
+  display: inline-flex;
   gap: 24px;
+  align-items: center;
+  padding: 12px 19px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 650;
 }
-
-.footer a {
+.primary {
+  background: var(--accent);
+  color: var(--surface);
+}
+.secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.primary:hover,
+.secondary:hover {
+  filter: brightness(0.92);
+}
+.terminal {
+  background: var(--code);
+  color: var(--code-text);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 15px 44px #122b3822;
+}
+.terminalHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 12px;
+  color: #a7c3ca;
+  border-bottom: 1px solid #ffffff20;
+  padding: 13px 20px;
+}
+.terminal pre {
+  padding: 28px 20px;
+  font-size: 13px;
+}
+.terminal p {
+  color: #a7c3ca;
+  font-size: 12px;
+  padding: 0 20px 20px;
+}
+.prompt {
+  color: #65dec3;
+}
+.section,
+.connect {
+  border-top: 1px solid var(--border);
+  padding-top: 34px;
+  margin-top: 36px;
+}
+.section h2,
+.connect h2 {
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+.guideGrid,
+.connectionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.guideCard,
+.connectionCard {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 22px;
+  min-width: 0;
+}
+.guideCard:hover,
+.platformCard:hover {
+  border-color: var(--accent);
+}
+.guideCard h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 650;
+  font-size: 17px;
+}
+.guideCard h3 span,
+.platformCard > :last-child {
+  color: var(--accent);
+}
+.guideCard p,
+.connectionCard p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.sectionIntro,
+.connect > p {
+  color: var(--muted);
+  margin: 0 0 18px;
+  font-size: 15px;
+}
+.platformGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.platformCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 15px;
+  gap: 10px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.endpoint {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 9px;
+  padding: 17px;
+  margin-bottom: 18px;
 }
-
-.footer img {
+.endpoint > div {
+  min-width: 0;
+}
+.indicator {
+  background: var(--accent);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
-
-/* Enable hover only on non-touch devices */
-@media (hover: hover) and (pointer: fine) {
-  a.primary:hover {
-    background: var(--button-primary-hover);
-    border-color: transparent;
+.endpoint .label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.endpoint code {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-size: 14px;
+}
+.connectionCard h3 {
+  font-size: 16px;
+}
+.connectionCard pre,
+.alternative pre,
+.guideArticle pre {
+  background: var(--code);
+  color: var(--code-text);
+  padding: 16px;
+  font-size: 12px;
+  border-radius: 7px;
+  margin-top: 16px;
+}
+.alternative {
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+.alternative summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.alternative p {
+  color: var(--muted);
+  margin-top: 12px;
+}
+.connect .note {
+  margin-top: 24px;
+  padding: 15px 18px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  color: var(--foreground);
+}
+.guideArticle {
+  max-width: 850px;
+  margin: auto;
+  padding: 56px 30px 80px;
+}
+.guideArticle h1 {
+  margin-top: 23px;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+}
+.guideArticle .lead {
+  max-width: none;
+  margin-bottom: 38px;
+}
+.guideArticle section {
+  padding-top: 27px;
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+}
+.guideArticle h2 {
+  font-size: 23px;
+  margin-bottom: 16px;
+  letter-spacing: -0.025em;
+}
+.guideArticle section p {
+  margin: 18px 0;
+}
+.guideArticle pre {
+  font-size: 14px;
+  margin: 18px 0;
+  padding: 20px;
+}
+.back,
+.textLink {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+}
+.back:hover,
+.textLink:hover {
+  text-decoration: underline;
+}
+@media (max-width: 850px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 30px;
   }
-
-  a.secondary:hover {
-    background: var(--button-secondary-hover);
-    border-color: transparent;
-  }
-
-  .footer a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  .platformGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-@media (max-width: 600px) {
-  .page {
-    padding: 32px;
-    padding-bottom: 80px;
+@media (max-width: 580px) {
+  .container,
+  .guideArticle {
+    padding: 34px 18px 56px;
   }
-
-  .main {
-    align-items: center;
+  .hero {
+    padding: 12px 0 28px;
   }
-
-  .main ol {
-    text-align: center;
+  .guideGrid,
+  .platformGrid,
+  .connectionGrid {
+    grid-template-columns: 1fr;
   }
-
-  .ctas {
-    flex-direction: column;
-  }
-
-  .ctas a {
-    font-size: 14px;
-    height: 40px;
-    padding: 0 16px;
-  }
-
-  a.secondary {
-    min-width: auto;
-  }
-
-  .footer {
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert();
+  .guideCard,
+  .connectionCard {
+    padding: 17px;
   }
 }

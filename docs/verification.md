@@ -10,10 +10,10 @@
 |---|---|---|
 | **Lint** | `pnpm lint` (`turbo run lint`) | Mandatory, active (`eslint --max-warnings 0`) |
 | **Typecheck** | `pnpm check-types` (`turbo run check-types`) | Mandatory, active (`tsc --noEmit` / `next typegen`) |
-| **Tests** | `pnpm test` (`turbo run test`) | Mandatory, active (`node --test` in `@repo/agent-conf`) |
+| **Tests** | `pnpm test` (`turbo run test`) | Mandatory, active (`node --test` in `@repo/agent-conf`, `@carlos-olcina/ia`, and `docs`) |
 | **Build** | `pnpm build` (`turbo run build`) | Mandatory when modifying routes, configs, or bundling |
 
-> **Note on tests and harness validation:** `pnpm test` runs `turbo run test` (with `"dependsOn": ["build", "^build"]` in `turbo.json`), executing the native `node --test` (Node >= 24) test suite in `packages/agent-conf`, including full `project`-mode canonical validation of `Olcina-IA` against the source of truth in `packages/agent-conf`.
+> **Note on tests and harness validation:** `pnpm test` runs `turbo run test` (with `"dependsOn": ["build", "^build"]` in `turbo.json`), executing the native `node --test` (Node >= 24) suites, including full `project`-mode canonical validation of `Olcina-IA` against `packages/agent-conf`. The docs suite also exercises current and legacy MCP protocol exchanges, public catalog content, and the built Next.js application over loopback HTTP.
 
 ## Verification Levels
 
