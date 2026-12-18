@@ -87,3 +87,12 @@
 - **Verification:** Lint, typecheck, 91 tests, and build passed. Canonical project validation passed across all nine platforms. Standalone package verification covered Spanish installation and validation of mixed English and Spanish specs.
 - **Review and acceptance:** The reviewer issued `APPROVED` after the legacy migration correction. The user accepted the implementation and authorized closeout.
 - **Reports:** `progress/impl_sdd-output-language.md`, `progress/review_sdd-output-language.md`.
+
+## 2026-12-18 — Feature `documentation-mcp` (`done`)
+
+- **Spec:** `specs/documentation-mcp/{requirements.md, design.md, tasks.md}`. All 18 requirements (R1–R18) have automated traceability and tasks T1–T5 are complete.
+- **Delivered:** Responsive documentation at `/docs`, 13 curated guides shared by the website and read-only MCP, client connection examples, and three MCP tools at `/docs/mcp`. Supports modern 2026-07-28 and stateless 2025-era Streamable HTTP clients. Trusted Origin validation and existing Vercel routing are retained.
+- **Verification:** Workspace lint, typecheck, test, and build passed. All 13 documentation tests passed, including built Next.js HTTP routing and MCP protocol exchanges. Canonical project validation passed for 90 files with zero errors and warnings.
+- **Review and acceptance:** The reviewer issued `APPROVED` after strengthening legacy MCP tool discovery assertions. The user accepted the implementation and authorized closeout.
+- **Preview:** The documentation landing page and MCP initialization were verified on the local production preview. No remote deployment was performed.
+- **Reports:** `progress/impl_documentation-mcp.md`, `progress/review_documentation-mcp.md`.

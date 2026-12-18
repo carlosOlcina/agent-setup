@@ -126,6 +126,22 @@
         "Validate Spanish EARS and structural rules for declared Spanish features and retain existing English validation for legacy features.",
         "Report invalid project and feature language settings with their file locations, avoid writes on dry run or cancellation, and preserve existing specs, progress history, and unrelated client settings during merge."
       ]
+    },
+    {
+      "name": "documentation-mcp",
+      "title": "Olcina-IA documentation application and remote MCP server",
+      "description": "Turn the existing Next.js documentation scaffold in apps/docs into a public documentation site and a read-only remote Model Context Protocol (MCP) server so coding agents can discover accurate instructions for installing, configuring, extending, and validating the Olcina-IA SDD harness.",
+      "sdd": true,
+      "sdd_language": "en",
+      "status": "done",
+      "acceptance_criteria": [
+        "Deliver a documentation landing page at /docs with setup instructions, a remote MCP connection URL, and verified connection examples for Codex, Claude Code, Cursor, and VS Code (GitHub Copilot).",
+        "Expose a public read-only remote MCP endpoint at /docs/mcp using Streamable HTTP, compatible with the current MCP specification and stateless 2025-era Streamable HTTP clients using official SDK and Next.js-compatible transport libraries.",
+        "Provide discoverable documentation tools to search guides, read a known guide, and retrieve platform-specific harness setup instructions, with explicit schemas and informative errors for invalid inputs or missing entries.",
+        "Provide guides covering Node.js prerequisites, CLI init/add/validate, dry runs, flags and merge conflicts, output language, SDD workflow, and the nine supported platform identifiers covering ten tools; share the same curated documentation content between the website and MCP delivery surfaces.",
+        "Restrict MCP access to explicitly catalogued public documentation without arbitrary file reads, command execution, user data, or repository mutation; reject untrusted Origin headers and preserve existing Vercel /docs routing.",
+        "Verify the documentation catalog and real MCP protocol exchanges through automated happy-path and invalid-input tests alongside workspace lint, typecheck, test, and build."
+      ]
     }
   ]
 }
