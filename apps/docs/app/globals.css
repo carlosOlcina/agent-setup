@@ -1,50 +1,124 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f7f8fa;
+  --surface: #fff;
+  --foreground: #172431;
+  --muted: #546372;
+  --border: #dce2e7;
+  --accent: #006f62;
+  --accent-soft: #dff3ee;
+  --code: #172a35;
+  --code-text: #e0efed;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --background: #10191f;
+    --surface: #152229;
+    --foreground: #e8efef;
+    --muted: #a8b8bf;
+    --border: #34444c;
+    --accent: #77dfcb;
+    --accent-soft: #1d3836;
+    --code: #0c171c;
+    --code-text: #e0efed;
   }
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
-
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  line-height: 1.65;
+}
 a {
   color: inherit;
   text-decoration: none;
 }
-
-.imgDark {
-  display: none;
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+code,
+pre {
+  font-family: var(--font-geist-mono), monospace;
+}
+pre {
+  overflow-x: auto;
+  margin: 0;
+  white-space: pre;
+}
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.site-header nav,
+.site-footer {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 18px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 800;
+}
+.brand-divider {
+  color: var(--muted);
+  font-weight: 400;
+}
+.header-links {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.header-links a:hover {
+  color: var(--accent);
+}
+.site-footer {
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  padding-block: 26px;
+}
+@media (max-width: 580px) {
+  .site-header nav,
+  .site-footer {
+    padding-inline: 18px;
   }
-
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
+  .header-links {
+    gap: 14px;
   }
 }
