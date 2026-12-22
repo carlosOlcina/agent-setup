@@ -72,7 +72,7 @@ describe("packages/cli public package contract and workspace boundaries", () => 
 
     assert.equal(cliPkg.name, "@carlos-olcina/ia");
     assert.equal(PACKAGE_NAME, "@carlos-olcina/ia");
-    assert.equal(cliPkg.version, "0.2.0");
+    assert.equal(cliPkg.version, "0.2.1");
     assert.doesNotMatch(cliPkg.description ?? "", /\bprovisional\b/i);
     assert.match(cliPkg.description ?? "", /\bbinary:\s*olcina-ia\b/);
     assert.doesNotMatch(cliPkg.description ?? "", /\bbinaries\b/i);
@@ -296,7 +296,7 @@ describe("packages/cli public package contract and workspace boundaries", () => 
     );
     assert.doesNotMatch("cliPkg.bin?.olcina-ia", REMOVED_ALIAS_BIN_KEY_PATTERN);
     assert.doesNotMatch(
-      "carlos-olcina-ia-0.2.0.tgz",
+      "carlos-olcina-ia-0.2.1.tgz",
       REMOVED_ALIAS_BIN_KEY_PATTERN,
     );
 

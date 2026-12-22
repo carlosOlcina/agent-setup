@@ -7,7 +7,7 @@ Interactive multi-platform Spec Driven Development (SDD) harness CLI and typed p
 ## For coding agents
 
 Use the [Olcina-IA documentation](https://ia.carlosolcina.dev/docs) and its read-only MCP for accurate installation, configuration, and workflow guidance.
-Once deployed, the public Streamable HTTP endpoint is `https://ia.carlosolcina.dev/docs/mcp`.
+The public Streamable HTTP endpoint is `https://ia.carlosolcina.dev/docs/mcp`.
 
 **Codex**
 
