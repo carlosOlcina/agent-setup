@@ -102,3 +102,10 @@
 - **Delivered:** Added a prominent coding-agent guide to `packages/cli/README.md`, with direct MCP setup examples for four clients, all three documented MCP tools, user-driven project description and architecture guidance, and interactive CLI installation and validation. The intended public URL is `https://ia.carlosolcina.dev/docs/mcp`; availability remains pending deployment.
 - **Verification:** Workspace lint (5/5), typecheck (5/5), test (7/7, including 47 CLI tests and standalone package verification), and build (4/4) passed. Canonical project validation passed for 90 files with zero errors and warnings. Diff check passed.
 - **Review:** Reviewer issued `APPROVED`. Documentation-only maintenance within the existing feature PR; the feature remains `done`.
+
+## 2026-12-22 — npm patch release preparation (`0.2.1`)
+
+- **Delivered:** Bumped the CLI manifest and fallback version to `0.2.1`, updated the package contract and standalone tarball expectations, and verified the packed README contains the agent guide and public MCP URL.
+- **Public MCP:** Verified HTTPS initialization and discovery of the three expected documentation tools at `https://ia.carlosolcina.dev/docs/mcp`.
+- **Verification:** Workspace lint, typecheck, test and build passed. The built CLI reports `v0.2.1`. The reviewer independently verified the actual packed README matches the source byte-for-byte, and canonical project validation passed with 90 checked files and zero errors or warnings.
+- **Review and authorization:** Reviewer issued `APPROVED`. The user authorized publication of the patch release. The package is ready for merge and npm publication.
